@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>현금생활 바인더</title>
 <meta name="claude:search" content="가짜 지폐로 현금생활을 하는 다이어리 느낌의 예산 관리 앱. 주간 예산을 칸마다 나눠 담고, 쓸 때마다 금액을 입력하면 지폐가 빠져나가며, 남은 돈은 저축 바인더로 옮겨 모은다. 책장 넘기듯 넘기는 바인더, 응원 로봇, 스테인드글라스 색칠형 저축과 기록장 통계가 있다. 봉투 예산법, 가계부, 용돈기입장.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="현금생활">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EBDFCC">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light;--desk:#EBDFCC;--dot:#D9CAB2;--paper:#FFFDF8;--ink:#2B2B2B;--sub:#6B5A45;--red:#B84A35;--navy:#24476B;--green:#2E6B3F;--line:#ECE4D6;--pink:#F1E4DC;--blue:#A3BDD3;--coral:#E6B49E}
@@ -810,7 +817,7 @@ app.addEventListener('pointerup', ev => {
 
 
 /* ---------- 새 버전 자동 반영: 앱을 켤 때마다 확인 ---------- */
-const APP_VERSION = '2026-12-28-2';
+const APP_VERSION = '2026-12-28-3';
 async function checkUpdate() {
   if (!/github\.io$/.test(location.hostname)) return;
   try {
