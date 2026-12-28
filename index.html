@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>현금생활 바인더</title>
 <meta name="claude:search" content="가짜 지폐로 현금생활을 하는 다이어리 느낌의 예산 관리 앱. 주간 예산을 칸마다 나눠 담고, 쓸 때마다 금액을 입력하면 지폐가 빠져나가며, 남은 돈은 저축 바인더로 옮겨 모은다. 책장 넘기듯 넘기는 바인더, 응원 로봇, 스테인드글라스 색칠형 저축과 기록장 통계가 있다. 봉투 예산법, 가계부, 용돈기입장.">
@@ -807,6 +808,19 @@ app.addEventListener('pointerup', ev => {
   turn(book, ui[key] + (dx < 0 ? 1 : -1));
 });
 
+
+/* ---------- 새 버전 자동 반영: 앱을 켤 때마다 확인 ---------- */
+const APP_VERSION = '2026-12-28-2';
+async function checkUpdate() {
+  if (!/github\.io$/.test(location.hostname)) return;
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+    const t = await r.text(), m = t.match(/APP_VERSION = '([^']+)'/);
+    if (m && m[1] !== APP_VERSION) location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+  } catch (e) {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 const loc = loadLocal(); if (loc) S = Object.assign(fresh(), loc);
 render();
 connect();
