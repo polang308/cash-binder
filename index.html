@@ -201,6 +201,7 @@ function billsHTML(cash) {
 /* ---------- 스테인드글라스 ---------- */
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const THEMES = ['sea', 'flower', 'night'];
+const SHEET = 50; // 색칠표 한 장의 최대 조각 수
 function color(x, y, i, th) {
   const alt = i % 2 === 0;
   if (th === 'sea') { if (Math.hypot(x - 195, y - 75) < 48) return alt ? '#F6C94C' : '#F2B13A'; if (y < 150) return y < 75 ? (alt ? '#9CCBEA' : '#B6DAF1') : (alt ? '#F5C7B8' : '#F8D9C9'); if (y < 150 + 28 * Math.sin(x / 38)) return alt ? '#8CC084' : '#79B173'; return alt ? '#5E97CE' : '#79ABDB'; }
@@ -235,20 +236,20 @@ const glassSVG = (seed, n, filled, size, label) => { const g = glass(seed, n), o
 function colorInfo(c) {
   const filled = Math.floor(c.bal / c.unit);
   const total = c.goal ? c.goal / c.unit : Infinity;
-  const sheets = c.goal ? Math.ceil(total / 30) : Infinity;
-  let idx = Math.floor(filled / 30); if (c.goal && idx >= sheets) idx = sheets - 1;
-  const per = c.goal ? Math.min(30, total - idx * 30) : 30;
-  const here = Math.min(per, filled - idx * 30);
+  const sheets = c.goal ? Math.ceil(total / SHEET) : Infinity;
+  let idx = Math.floor(filled / SHEET); if (c.goal && idx >= sheets) idx = sheets - 1;
+  const per = c.goal ? Math.min(SHEET, total - idx * SHEET) : SHEET;
+  const here = Math.min(per, filled - idx * SHEET);
   const seed = (c.seeds && c.seeds[idx]) || (c.seed0 + idx * 7919);
   return { filled, total, sheets, idx, per, here, seed, done: c.goal && filled >= total };
 }
 function afterDeposit(c) {
   if (c.style !== 'color') return;
   const filled = Math.floor(c.bal / c.unit), total = c.goal ? c.goal / c.unit : Infinity;
-  let complete = Math.floor(filled / 30); if (c.goal && filled >= total) complete = Math.ceil(total / 30);
+  let complete = Math.floor(filled / SHEET); if (c.goal && filled >= total) complete = Math.ceil(total / SHEET);
   c.doneMax = c.doneMax || 0;
   for (let s = c.doneMax; s < complete; s++) {
-    const per = c.goal ? Math.min(30, total - s * 30) : 30;
+    const per = c.goal ? Math.min(SHEET, total - s * SHEET) : SHEET;
     S.collection.push({ seed: (c.seeds && c.seeds[s]) || (c.seed0 + s * 7919), n: per, name: c.name, date: md(new Date()) });
   }
   c.doneMax = Math.max(c.doneMax, complete);
@@ -578,8 +579,8 @@ function refreshAdd() {
 }
 function addScreen() {
   const { f, sv, nm, dup, ok, unitOk, goalBad, say } = addState();
-  const cells = f.goal && unitOk && !goalBad ? f.goal / f.unit : 0, sheets = Math.ceil(cells / 30), last = cells % 30 || 30;
-  const goalMsg = !f.goal ? '목표 없이 모으면 30조각짜리 그림이 계속 이어져요' : goalBad ? '목표 금액이 ' + won(f.unit) + '원으로 나누어떨어져야 해요' : won(f.goal) + '원 ÷ ' + won(f.unit) + '원 = ' + cells + '칸 → 색칠표 ' + sheets + '장' + (sheets > 1 ? ' (마지막 장 ' + last + '조각)' : '');
+  const cells = f.goal && unitOk && !goalBad ? f.goal / f.unit : 0, sheets = Math.ceil(cells / SHEET), last = cells % SHEET || SHEET;
+  const goalMsg = !f.goal ? '목표 없이 모으면 50조각짜리 그림이 계속 이어져요' : goalBad ? '목표 금액이 ' + won(f.unit) + '원으로 나누어떨어져야 해요' : won(f.goal) + '원 ÷ ' + won(f.unit) + '원 = ' + cells + '칸 → 색칠표 ' + sheets + '장' + (sheets > 1 ? ' (마지막 장 ' + last + '조각)' : '');
   return `<div class="top">${BACK(sv ? 'savings' : S.week ? 'weekly' : 'desk')}<span class="g b" style="font-size:18px;color:#6B5A45">${sv ? '저축 바인더' : '주간 바인더'}</span></div>
 <div class="page ${sv ? 'sav' : ''}" style="overflow-y:auto"><div class="rings"><i></i><i></i><i></i><i></i></div>
 <h1 style="font-size:28px">${sv ? '새 저축 칸 만들기' : '새 주간 칸 만들기'}</h1>
@@ -817,7 +818,7 @@ app.addEventListener('pointerup', ev => {
 
 
 /* ---------- 새 버전 자동 반영: 앱을 켤 때마다 확인 ---------- */
-const APP_VERSION = '2026-12-28-3';
+const APP_VERSION = '2026-12-29-1';
 async function checkUpdate() {
   if (!/github\.io$/.test(location.hostname)) return;
   try {
