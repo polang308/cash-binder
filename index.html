@@ -200,39 +200,58 @@ function billsHTML(cash) {
 
 /* ---------- 스테인드글라스 ---------- */
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const THEMES = ['sea', 'flower', 'night'];
+const THEMES = ['sea', 'flower', 'night', 'mountain', 'rainbow', 'heart', 'tree', 'house', 'snowman', 'balloon', 'strawberry', 'fish', 'mushroom', 'desert'];
+const OLD_THEMES = ['sea', 'flower', 'night'];
 const SHEET = 50; // 색칠표 한 장의 최대 조각 수
+const themeOf = seed => THEMES[seed % THEMES.length];
 function color(x, y, i, th) {
-  const alt = i % 2 === 0;
-  if (th === 'sea') { if (Math.hypot(x - 195, y - 75) < 48) return alt ? '#F6C94C' : '#F2B13A'; if (y < 150) return y < 75 ? (alt ? '#9CCBEA' : '#B6DAF1') : (alt ? '#F5C7B8' : '#F8D9C9'); if (y < 150 + 28 * Math.sin(x / 38)) return alt ? '#8CC084' : '#79B173'; return alt ? '#5E97CE' : '#79ABDB'; }
-  if (th === 'flower') { const r = Math.hypot(x - 135, y - 120); if (r < 30) return alt ? '#F6C94C' : '#F2B13A'; if (r < 90 && y < 190) return alt ? '#EE8FA6' : '#F3AABB'; if (y > 190) return alt ? '#7DB46F' : '#93C484'; return alt ? '#CFE6F2' : '#E2F0F7'; }
-  if (Math.hypot(x - 80, y - 70) < 40) return alt ? '#FFF3B0' : '#FBE58A'; if (y < 160) return alt ? '#3C5A8A' : '#4A6B9C'; return alt ? '#6E8F5C' : '#5D7D4D';
+  const p = (a, b) => (i % 2 === 0 ? a : b), d = (cx, cy) => Math.hypot(x - cx, y - cy);
+  switch (th) {
+    case 'sea': if (d(195, 75) < 48) return p('#F6C94C', '#F2B13A'); if (y < 150) return y < 75 ? p('#9CCBEA', '#B6DAF1') : p('#F5C7B8', '#F8D9C9'); if (y < 150 + 28 * Math.sin(x / 38)) return p('#8CC084', '#79B173'); return p('#5E97CE', '#79ABDB');
+    case 'flower': { const r = d(135, 120); if (r < 30) return p('#F6C94C', '#F2B13A'); if (r < 90 && y < 190) return p('#EE8FA6', '#F3AABB'); if (y > 190) return p('#7DB46F', '#93C484'); return p('#CFE6F2', '#E2F0F7'); }
+    case 'night': if (d(80, 70) < 40) return p('#FFF3B0', '#FBE58A'); if (y < 160) return p('#3C5A8A', '#4A6B9C'); return p('#6E8F5C', '#5D7D4D');
+    case 'mountain': { if (y > 215) return p('#8CC084', '#79B173'); const near = 95 + Math.abs(x - 200) * 0.8, far = 70 + Math.abs(x - 90) * 0.75; if (y >= near) return y < 122 ? p('#FFFFFF', '#EEF2F7') : p('#7D8CA8', '#8E9CB6'); if (y >= far) return y < 97 ? p('#FFFFFF', '#EEF2F7') : p('#A99BC1', '#B9ACCF'); return p('#CFE4F2', '#BFD9EC'); }
+    case 'rainbow': { if (y > 228) return p('#FFFFFF', '#EEF2F6'); const r = d(135, 250); if (r < 222 && r >= 90) return ['#E76F6F', '#F2A65A', '#F6D55C', '#8CC084', '#6FA8DC', '#A58BD1'][Math.min(5, Math.floor((222 - r) / 22))]; return p('#CFE8F7', '#BBDDF3'); }
+    case 'heart': { const nx = (x - 135) / 88, ny = -(y - 125) / 88, f = Math.pow(nx * nx + ny * ny - 1, 3) - nx * nx * ny * ny * ny; return f <= 0 ? p('#EE7C95', '#F497AB') : p('#FFF1E6', '#FBE3D3'); }
+    case 'tree': if (d(135, 100) < 82) return p('#6FAE5A', '#82BD6C'); if (Math.abs(x - 135) < 20 && y > 150 && y < 215) return p('#9A6A43', '#A8794F'); if (y >= 210) return p('#8CC084', '#79B173'); return p('#CDE7F6', '#BFDFF2');
+    case 'house': if (y > 215) return p('#8CC084', '#79B173'); if (d(45, 45) < 28) return p('#F6D55C', '#F2C744'); if (x > 118 && x < 152 && y > 165) return p('#A0663F', '#94593A'); if (x > 66 && x < 204 && y >= 130) return p('#F6E2B3', '#F1D79C'); if (y >= 55 && y < 130 && Math.abs(x - 135) <= (y - 55) * 1.15) return p('#D9705C', '#C95F4C'); return p('#CFE4F2', '#BBD9EE');
+    case 'snowman': if (y > 40 && y < 64 && Math.abs(x - 135) < 28) return p('#3A3A48', '#4A4A5A'); if (y > 124 && y < 142 && Math.abs(x - 135) < 44) return p('#D9534F', '#E46A66'); if (d(135, 95) < 40 || d(135, 180) < 58) return p('#FFFFFF', '#F4F7FA'); if (y > 205) return p('#DCE8F3', '#E8F0F8'); return p('#8FB3D9', '#A3C2E3');
+    case 'balloon': if (d(135, 100) < 80) return Math.floor((x - 55) / 32) % 2 ? p('#F6D55C', '#F2C744') : p('#E76F6F', '#EF8585'); if (x > 112 && x < 158 && y > 195 && y < 240) return p('#9A6A43', '#A8794F'); return p('#BFE0F5', '#D1EAF8');
+    case 'strawberry': { if (y < 88 && y > 40 && Math.abs(x - 135) < 75) return p('#6FAE5A', '#82BD6C'); const w = 88 * Math.max(0.05, 1 - Math.max(0, y - 150) / 115), e = ((x - 135) / w) ** 2 + ((y - 155) / 95) ** 2; return e <= 1 && y > 70 ? p('#E5484D', '#EF6A6E') : p('#FFF4E6', '#FDEBD3'); }
+    case 'fish': if (y > 232) return p('#F2DDB0', '#EAD09A'); if (((x - 120) / 82) ** 2 + ((y - 130) / 50) ** 2 <= 1) return p('#F2994A', '#F5AE6B'); if (x > 195 && x < 255 && Math.abs(y - 130) < (x - 195) * 0.95) return p('#E07B2F', '#E88A42'); return p('#5DA9D6', '#77B8E0');
+    case 'mushroom': if (y > 222) return p('#8CC084', '#79B173'); if (y <= 140 && ((x - 135) / 108) ** 2 + ((y - 140) / 88) ** 2 <= 1) return p('#D9534F', '#E46A66'); if (Math.abs(x - 135) < 30 && y > 138) return p('#F6EBD6', '#EFE0C4'); return p('#E8F4E4', '#DCEEDB');
+    case 'desert': if (d(190, 90) < 42) return p('#FCE38A', '#FBD96A'); if ((Math.abs(x - 78) < 15 && y > 100 && y < 215) || (Math.abs(x - 50) < 11 && y > 130 && y < 175) || (y > 160 && y < 176 && x > 45 && x < 80)) return p('#4E9F6E', '#5BAE7B'); if (y > 175 + 18 * Math.sin(x / 40)) return p('#E9C46A', '#E0B656'); return y < 90 ? p('#F4A259', '#F7B267') : p('#F7C08A', '#F9CC9C');
+  }
+  return p('#CFE4F2', '#BBD9EE');
 }
 const GC = {};
-function glass(seed, n) {
-  const key = seed + '_' + n; if (GC[key]) return GC[key];
-  const R = rng(seed), Sz = 270, th = THEMES[seed % 3], pts = [];
+function glass(seed, n, theme) {
+  const th = theme || themeOf(seed), key = seed + '_' + n + '_' + th; if (GC[key]) return GC[key];
+  const R = rng(seed), Sz = 270, pts = [];
   for (let i = 0; i < n; i++) pts.push([12 + R() * (Sz - 24), 12 + R() * (Sz - 24)]);
-  const cells = pts.map((p, i) => {
+  const polys = P => P.map((p, i) => {
     let poly = [[0, 0], [Sz, 0], [Sz, Sz], [0, Sz]];
     for (let j = 0; j < n && poly.length; j++) {
       if (i === j) continue;
-      const ax = pts[j][0] - p[0], ay = pts[j][1] - p[1], mx = (p[0] + pts[j][0]) / 2, my = (p[1] + pts[j][1]) / 2, out = [];
+      const ax = P[j][0] - p[0], ay = P[j][1] - p[1], mx = (p[0] + P[j][0]) / 2, my = (p[1] + P[j][1]) / 2, out = [];
       for (let k = 0; k < poly.length; k++) {
-        const P = poly[k], Q = poly[(k + 1) % poly.length], dp = (P[0] - mx) * ax + (P[1] - my) * ay, dq = (Q[0] - mx) * ax + (Q[1] - my) * ay;
-        if (dp <= 0) out.push(P);
-        if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) { const t = dp / (dp - dq); out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
+        const A = poly[k], B = poly[(k + 1) % poly.length], da = (A[0] - mx) * ax + (A[1] - my) * ay, db = (B[0] - mx) * ax + (B[1] - my) * ay;
+        if (da <= 0) out.push(A);
+        if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]); }
       }
       poly = out;
     }
-    let cx = 0, cy = 0; poly.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= poly.length || 1; cy /= poly.length || 1;
-    return { pts: poly.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), fill: color(cx, cy, i, th) };
+    return poly;
   });
+  const cen = poly => { let A = 0, cx = 0, cy = 0; for (let k = 0; k < poly.length; k++) { const [x0, y0] = poly[k], [x1, y1] = poly[(k + 1) % poly.length], c = x0 * y1 - x1 * y0; A += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; } return A ? [cx / (3 * A), cy / (3 * A)] : poly[0] || [135, 135]; };
+  let P = pts, PL = polys(P);
+  for (let it = 0; it < 3; it++) { P = PL.map(cen); PL = polys(P); } // 조각 크기를 고르게
+  const cells = PL.map((poly, i) => { const [cx, cy] = cen(poly); return { pts: poly.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), fill: color(cx, cy, i, th) }; });
   const order = cells.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return (GC[key] = { cells, order });
 }
-const glassSVG = (seed, n, filled, size, label) => { const g = glass(seed, n), on = new Set(g.order.slice(0, filled)); return `<svg viewBox="0 0 270 270" width="${size}" height="${size}" role="img" aria-label="${esc(label)}" style="display:block;border-radius:6px;border:${size > 100 ? 6 : 3}px solid #5A4A3A;background:#5A4A3A;box-sizing:content-box">${g.cells.map((c, i) => `<polygon points="${c.pts}" fill="${on.has(i) ? c.fill : '#FFFDF8'}" stroke="#5A4A3A" stroke-width="${size > 100 ? 2.5 : 4}" stroke-linejoin="round"/>`).join('')}</svg>`; };
+const glassSVG = (seed, n, filled, size, label, theme) => { const g = glass(seed, n, theme), on = new Set(g.order.slice(0, filled)); return `<svg viewBox="0 0 270 270" width="${size}" height="${size}" role="img" aria-label="${esc(label)}" style="display:block;border-radius:6px;border:${size > 100 ? 6 : 3}px solid #5A4A3A;background:#5A4A3A;box-sizing:content-box">${g.cells.map((c, i) => `<polygon points="${c.pts}" fill="${on.has(i) ? c.fill : '#FFFDF8'}" stroke="#5A4A3A" stroke-width="${size > 100 ? 2.5 : 4}" stroke-linejoin="round"/>`).join('')}</svg>`; };
 function colorInfo(c) {
   const filled = Math.floor(c.bal / c.unit);
   const total = c.goal ? c.goal / c.unit : Infinity;
@@ -250,7 +269,7 @@ function afterDeposit(c) {
   c.doneMax = c.doneMax || 0;
   for (let s = c.doneMax; s < complete; s++) {
     const per = c.goal ? Math.min(SHEET, total - s * SHEET) : SHEET;
-    S.collection.push({ seed: (c.seeds && c.seeds[s]) || (c.seed0 + s * 7919), n: per, name: c.name, date: md(new Date()) });
+    { const sd = (c.seeds && c.seeds[s]) || (c.seed0 + s * 7919); S.collection.push({ seed: sd, n: per, th: themeOf(sd), name: c.name, date: md(new Date()) }); }
   }
   c.doneMax = Math.max(c.doneMax, complete);
 }
@@ -510,7 +529,7 @@ ${!S.scats.length ? '<span class="tiny">먼저 저축 바인더 맨 뒤에서 �
   }
   if (pg.col) return `${rings}<div class="row base"><h1>컬렉션</h1><span class="small">완성한 그림 ${S.collection.length}장</span></div>
 <span class="small">모든 색칠형 칸에서 다 채운 그림이 여기 모여요.</span>
-<div style="flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start">${S.collection.slice().reverse().map(g => `<div style="display:flex;flex-direction:column;gap:6px"><div style="aspect-ratio:1">${glassSVG(g.seed, g.n, g.n, 130, g.name + ' 칸에서 완성한 그림').replace('width="130" height="130"', 'width="100%" height="100%"').replace('box-sizing:content-box', 'box-sizing:border-box')}</div><span class="row base"><span class="g b" style="font-size:17px">${esc(g.name)}</span><span class="tiny">${esc(g.date)} 완성</span></span></div>`).join('') || '<span class="small" style="grid-column:1/-1">아직 완성한 그림이 없어요. 색칠형 칸을 다 채우면 여기 모여요!</span>'}</div>`;
+<div style="flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start">${S.collection.slice().reverse().map(g => `<div style="display:flex;flex-direction:column;gap:6px"><div style="aspect-ratio:1">${glassSVG(g.seed, g.n, g.n, 130, g.name + ' 칸에서 완성한 그림', g.th || OLD_THEMES[g.seed % 3]).replace('width="130" height="130"', 'width="100%" height="100%"').replace('box-sizing:content-box', 'box-sizing:border-box')}</div><span class="row base"><span class="g b" style="font-size:17px">${esc(g.name)}</span><span class="tiny">${esc(g.date)} 완성</span></span></div>`).join('') || '<span class="small" style="grid-column:1/-1">아직 완성한 그림이 없어요. 색칠형 칸을 다 채우면 여기 모여요!</span>'}</div>`;
   if (pg.add) return `${rings}<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><button class="btn2" data-act="openAdd" data-b="s" style="border:2px dashed #D2B3A6;background:none;font-size:21px;min-height:56px">+ 새 저축 칸 만들기</button><button class="btn2" data-act="openEdit" data-b="s" style="background:none">칸 편집</button></div>`;
   const c = pg.c;
   const btns = `<div class="row" style="margin-top:auto;gap:8px"><button class="btn2" data-act="openPut" data-src="save" data-id="${c.id}" style="flex:1;background:#FFF4EF;border-color:#D9B3A3;color:#8A3B2C;font-size:16px">이번 주 세이브에서</button><button class="btn" data-act="openPut" data-src="new" data-id="${c.id}" style="flex:1;font-family:Gaegu;font-weight:700;font-size:17px">새로 넣기</button></div>`;
@@ -818,7 +837,7 @@ app.addEventListener('pointerup', ev => {
 
 
 /* ---------- 새 버전 자동 반영: 앱을 켤 때마다 확인 ---------- */
-const APP_VERSION = '2026-12-29-1';
+const APP_VERSION = '2026-12-29-2';
 async function checkUpdate() {
   if (!/github\.io$/.test(location.hostname)) return;
   try {
