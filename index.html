@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>현금생활 바인더</title>
+<meta name="claude:search" content="가짜 지폐로 현금생활을 하는 다이어리 느낌의 예산 관리 앱. 주간 예산을 칸마다 나눠 담고, 쓸 때마다 금액을 입력하면 지폐가 빠져나가며, 남은 돈은 저축 바인더로 옮겨 모은다. 책장 넘기듯 넘기는 바인더, 응원 로봇, 스테인드글라스 색칠형 저축과 기록장 통계가 있다. 봉투 예산법, 가계부, 용돈기입장.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--desk:#EBDFCC;--dot:#D9CAB2;--paper:#FFFDF8;--ink:#2B2B2B;--sub:#6B5A45;--red:#B84A35;--navy:#24476B;--green:#2E6B3F;--line:#ECE4D6;--pink:#F1E4DC;--blue:#A3BDD3;--coral:#E6B49E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#d9ccb8}
+body{font-family:'Gowun Dodum',sans-serif;color:var(--ink);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #24476B;outline-offset:2px}
+a{color:inherit;text-decoration:none}
+.g{font-family:'Gaegu',sans-serif}.j{font-family:'Jua',sans-serif}.b{font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;max-width:430px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;background-color:var(--desk);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;display:flex;flex-direction:column;gap:12px;padding:max(20px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.back{min-height:44px;display:flex;align-items:center;gap:4px;font-family:'Gaegu';font-size:19px;border:0;background:none;padding:0}
+.page{position:relative;flex:1;min-height:0;margin-left:14px;border-radius:4px 16px 16px 4px;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);box-shadow:0 10px 24px rgba(90,70,40,.18);padding:18px 16px 16px 24px;display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+.page.sav{background-image:repeating-linear-gradient(transparent 0 31px,var(--pink) 31px 32px)}
+.rings{position:absolute;left:-24px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.rings i{display:block;width:22px;height:12px;border-radius:6px;border:3px solid #9AA6B2}
+.sav .rings i{border-color:#B49A8E}
+.leaf{position:absolute;inset:0;margin:0;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;z-index:6;pointer-events:none;box-shadow:0 10px 24px rgba(90,70,40,.28)}
+.under{position:absolute;inset:0;margin:0;z-index:5;pointer-events:none}
+.fwd{animation:flipF .65s ease-in forwards}.bwd{animation:flipB .65s ease-out forwards}
+@keyframes flipF{from{transform:perspective(1400px) rotateY(0)}to{transform:perspective(1400px) rotateY(-180deg)}}
+@keyframes flipB{from{transform:perspective(1400px) rotateY(-180deg)}to{transform:perspective(1400px) rotateY(0)}}
+h1,h2{margin:0;font-family:'Gaegu';font-weight:700;line-height:1}
+h1{font-size:30px}h2{font-size:22px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.base{align-items:baseline}
+.small{font-size:13px;color:var(--sub);line-height:1.3}
+.tiny{font-size:12px;color:var(--sub);line-height:1.25}
+.btn{min-height:52px;border-radius:16px;border:0;background:var(--red);color:#fff;font-family:'Jua';font-size:19px;padding:0 18px}
+.btn:disabled{background:#B9AC9A}
+.btn2{min-height:48px;border-radius:14px;border:1.5px solid #CDBFA9;background:#fff;color:#4A4237;font-family:'Gaegu';font-weight:700;font-size:17px;padding:0 14px}
+.chip{min-height:40px;border-radius:20px;border:1.5px dashed #C9867A;background:transparent;color:#8A3B2C;font-family:'Gaegu';font-weight:700;font-size:16px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:#F8E1DA}
+.toast{align-self:flex-start;background:var(--navy);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.coach{display:flex;align-items:flex-end;gap:8px}
+.coach svg{flex:none}
+.bubble{flex:1;margin-bottom:12px;background:#F1F7FB;border:1.5px solid #C9DCE9;border-radius:14px 14px 14px 4px;padding:9px 12px;font-family:'Gaegu';font-size:16px;line-height:1.3}
+.bubble b{display:block;font-size:17px}
+.bills{position:relative;height:60px}
+.bill{position:absolute;top:0;width:140px;height:60px;border-radius:6px;border:1.5px solid;display:flex;align-items:center;padding:0 12px;font-family:'Jua';font-size:18px}
+.t10{background:#D5E8C9;border-color:#8DB47A;color:#355E27}.t5{background:#F6DDB8;border-color:#D2A866;color:#7A5218}.t1{background:#D3E3F4;border-color:#8AAFD4;color:#2B527A}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1.5px dashed #DCCFBC;font-size:14px;line-height:1}
+.scrim{position:absolute;inset:0;background:rgba(40,30,20,.38);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;border-radius:24px 24px 0 0;background:var(--paper);padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(60,40,20,.25);display:flex;flex-direction:column;gap:10px;max-height:94%;overflow-y:auto}
+.sheet.coral{background:var(--coral)}
+.sheet.anim{animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.x{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.disp{display:flex;align-items:center;justify-content:flex-end;gap:6px;height:54px;padding:0 14px;background:#F3EEE5;border:2px solid transparent;border-radius:12px}
+.disp.bad{border-color:var(--red)}
+.disp span{font-family:'Jua';font-size:28px;line-height:1}.disp em{font-style:normal;font-family:'Jua';font-size:22px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pad button{height:48px;border-radius:12px;border:0;background:#F3EEE5;box-shadow:0 2px 0 #D9CAB2;font-family:'Jua';font-size:21px;line-height:1}
+.coral .pad button,.coral .disp{background:#FFFBEF}
+.list{display:flex;flex-direction:column;gap:7px;overflow-y:auto}
+.item{flex:none;min-height:52px;padding:0 12px;border-radius:12px;border:2px solid #E3D8C6;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.item.sel{border-color:var(--red)}.item.navy{border-color:var(--navy)}.item:disabled{background:#EFE6DA;opacity:.9}
+.item .nm{font-family:'Gaegu';font-weight:700;font-size:19px;line-height:1}
+.item .amt{font-family:'Jua';font-size:17px;white-space:nowrap}
+input.txt{height:46px;border-radius:12px;border:2px solid #E3D8C6;background:#fff;padding:0 12px;font-family:'Gaegu';font-weight:700;font-size:19px;color:var(--ink);width:100%}
+input.txt.bad{border-color:var(--red)}
+.err{color:var(--red)!important}
+.coin{background:#F7E7A8;border-color:#C99A1E;color:#6B5310}
+.fly{position:absolute;left:44px;z-index:8;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.fly span{align-self:flex-start;padding:6px 10px;border-radius:6px;border:1.5px solid;font-family:'Jua';font-size:15px}
+@keyframes out{0%{transform:none;opacity:1}100%{transform:translate(-24px,320px) rotate(-18deg);opacity:0}}
+@keyframes side{0%{transform:none;opacity:1}100%{transform:translateX(260px) rotate(10deg);opacity:0}}
+@keyframes drop{0%{transform:translateY(-220px) rotate(14deg);opacity:0}35%{transform:none;opacity:1}80%{opacity:1}100%{opacity:0}}
+</style>
+<div id="app"></div>
+
+<script>
+{
+/* ---------- 작은 도구 ---------- */
+const $ = s => document.querySelector(s);
+const won = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const md = d => (d.getMonth() + 1) + '/' + d.getDate();
+const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay() + 6) % 7; return addD(x, -w); };
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return (c >= 0xAC00 && c <= 0xD7A3) ? w + ((c - 0xAC00) % 28 ? a : b) : w + a + '(' + b + ')'; };
+const split = a => { let k = Math.floor(a / 1000); let o = k % 5; if (k - o >= 5) o += 5; k -= o; let fu = k / 5, f = fu % 2; if (fu - f >= 2) f += 2; fu -= f; return { t: fu / 2, f, o }; };
+const ROBOT = `<svg width="52" height="47" viewBox="0 0 100 90" aria-hidden="true" style="flex-shrink: 0">
+<line x1="50" y1="14" x2="50" y2="6" stroke="#6A90AE" stroke-width="3" stroke-linecap="round"></line>
+<circle cx="50" cy="6" r="5" fill="#F2C94C" stroke="#C99A1E" stroke-width="2"></circle>
+<rect x="9" y="30" width="9" height="16" rx="3" fill="#A9C3D6" stroke="#6A90AE" stroke-width="2"></rect>
+<rect x="82" y="30" width="9" height="16" rx="3" fill="#A9C3D6" stroke="#6A90AE" stroke-width="2"></rect>
+<path d="M32 70 Q20 72 17 80" fill="none" stroke="#6A90AE" stroke-width="3" stroke-linecap="round"></path>
+<path d="M68 70 Q80 66 84 58" fill="none" stroke="#6A90AE" stroke-width="3" stroke-linecap="round"></path>
+<rect x="30" y="62" width="40" height="23" rx="9" fill="#CFE6F2" stroke="#6A90AE" stroke-width="2.5"></rect>
+<circle cx="50" cy="73.5" r="5" fill="#F2C94C" stroke="#C99A1E" stroke-width="2"></circle>
+<rect x="16" y="14" width="68" height="48" rx="16" fill="#CFE6F2" stroke="#6A90AE" stroke-width="2.5"></rect>
+<rect x="24" y="22" width="52" height="32" rx="10" fill="#2F3A4A"></rect>
+<rect x="35" y="31" width="7" height="10" rx="3.5" fill="#8FF0E0"></rect>
+<rect x="58" y="31" width="7" height="10" rx="3.5" fill="#8FF0E0"></rect>
+<path d="M43 46 Q50 51 57 46" fill="none" stroke="#8FF0E0" stroke-width="2.5" stroke-linecap="round"></path>
+<ellipse cx="30" cy="47" rx="3.5" ry="2" fill="#F28F9E" opacity="0.85"></ellipse>
+<ellipse cx="70" cy="47" rx="3.5" ry="2" fill="#F28F9E" opacity="0.85"></ellipse>
+<circle cx="87" cy="53" r="7.5" fill="#F2C94C" stroke="#C99A1E" stroke-width="2"></circle>
+</svg>`;
+const X_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+const BACK = t => `<button class="back" data-act="go" data-to="${t}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>${t === 'desk' ? '책상으로' : '바인더로'}</button>`;
+
+/* ---------- 데이터 ---------- */
+const fresh = () => ({
+  v: 1,
+  wcats: [{ id: 'food', name: '식비' }, { id: 'snack', name: '간식비' }, { id: 'etc', name: '기타', fixed: true }],
+  week: null,
+  save: 0,
+  scats: [],
+  collection: [],
+  history: [],
+  lastBackup: null
+});
+let S = fresh();
+let ui = { screen: 'desk', wpage: 0, spage: 0, tpage: 0, sheet: null, anim: false, toast: '', budget: null, report: null };
+
+/* 저장: 아티팩트에서는 db(내 계정에만 저장), 그 밖에서는 이 폰에 저장 */
+const LS = 'cashbinder.v1';
+let DB = null, DOC = null, saving = false, again = false;
+function loadLocal() { try { const t = localStorage.getItem(LS); if (t) return JSON.parse(t); } catch (e) {} return null; }
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+  if (!DOC) return;
+  if (saving) { again = true; return; }
+  saving = true;
+  DOC.set({ json: JSON.stringify(S), at: Date.now() }).catch(() => {}).finally(() => { saving = false; if (again) { again = false; persist(); } });
+}
+async function connect() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    DOC = db.doc('data/users/' + id + '/app');
+    const snap = await DOC.get();
+    if (snap.exists && snap.data().json) { S = Object.assign(fresh(), JSON.parse(snap.data().json)); render(); }
+    else if (loadLocal() && snap.metadata && snap.metadata.fromCache === false) persist();
+  } catch (e) {}
+}
+
+/* ---------- 주간 계산 ---------- */
+const weekStart = () => S.week ? parse(S.week.start) : mondayOf(new Date());
+function dayIx() { return Math.max(0, Math.min(6, Math.floor((new Date() - weekStart()) / 864e5))); }
+function closeDue() { if (!S.week) return false; const sun = addD(parse(S.week.start), 6); sun.setHours(20, 0, 0, 0); return new Date() >= sun; }
+const wc = id => S.week && S.week.cats[id];
+const spentOf = c => c.alloc - c.cash + c.extra;
+function totals() {
+  let alloc = 0, cash = 0, extra = 0;
+  if (S.week) S.wcats.forEach(k => { const c = wc(k.id); if (c) { alloc += c.alloc; cash += c.cash; extra += c.extra; } });
+  return { alloc, cash, extra, spent: alloc - cash + extra, left: cash - extra };
+}
+function coach(name, alloc, cash, extra) {
+  const d = dayIx(), left = 7 - d, spent = alloc - cash + extra;
+  const nm = name ? josa(name, '이', '가') : '이번 주 예산이';
+  if (cash <= 0 && extra > 0) return { c: 'err', a: (name ? josa(name, '이', '가') : '예산이') + ' ' + won(extra) + '원 넘쳤어요.', b: '다음 주엔 조금 넉넉히 넣어볼까요?' };
+  if (cash <= 0 && alloc > 0) return { c: 'err', a: (name || '예산') + ' 다 썼어요!', b: '남은 날은 다른 칸에서 옮겨와요.' };
+  if (alloc <= 0) return { c: '', a: name ? '이번 주엔 비어 있는 칸이에요.' : '새로운 한 주예요!', b: name ? '필요하면 다른 칸에서 옮겨올 수 있어요.' : '주간 바인더를 눌러서 예산을 짜볼까요?' };
+  if (spent <= 0) return { c: '', a: '아직 한 푼도 안 썼어요.', b: '남은 ' + left + '일은 하루 ' + won(Math.floor(cash / left / 100) * 100) + '원까지 괜찮아요.' };
+  const per = spent / (d + 1), lasts = cash / per, perOk = Math.floor(cash / left / 100) * 100;
+  if (lasts >= left) return { c: 'ok', a: '이 속도면 일요일까지 넉넉해요!', b: '남은 ' + left + '일은 하루 ' + won(perOk) + '원까지 괜찮아요.' };
+  const runOut = DAYS[addD(new Date(), Math.floor(lasts)).getDay()];
+  return { c: 'err', a: '이렇게 쓰면 ' + runOut + '에 ' + (name ? josa(name, '이', '가') : '예산이') + ' 바닥나요!', b: '남은 ' + left + '일은 하루 ' + won(perOk) + '원 정도로 써볼까요?' };
+}
+const coachHTML = (m, big) => `<div class="coach">${big ? ROBOT.replace('width="52" height="47"', 'width="88" height="80"') : ROBOT}<div class="bubble"><b class="${m.c === 'err' ? 'err' : ''}" style="${m.c === 'ok' ? 'color:#2E6B3F' : ''}">${esc(m.a)}</b>${esc(m.b)}</div></div>`;
+function billsHTML(cash) {
+  const b = split(Math.floor(cash / 1000) * 1000), rows = [];
+  [['t', 't10', '만원', '10,000'], ['f', 't5', '오천원', '5,000'], ['o', 't1', '천원', '1,000']].forEach(([k, cl, lb, tx]) => {
+    const n = b[k]; if (!n) return;
+    rows.push(`<div><div class="g small" style="font-size:17px;margin-bottom:5px">${lb} ×${n}</div><div class="bills">${Array.from({ length: n }, (_, i) => `<div class="bill ${cl}" style="left:${i * 18}px">${i === n - 1 ? tx : ''}</div>`).join('')}</div></div>`);
+  });
+  return rows.join('');
+}
+
+/* ---------- 스테인드글라스 ---------- */
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const THEMES = ['sea', 'flower', 'night'];
+function color(x, y, i, th) {
+  const alt = i % 2 === 0;
+  if (th === 'sea') { if (Math.hypot(x - 195, y - 75) < 48) return alt ? '#F6C94C' : '#F2B13A'; if (y < 150) return y < 75 ? (alt ? '#9CCBEA' : '#B6DAF1') : (alt ? '#F5C7B8' : '#F8D9C9'); if (y < 150 + 28 * Math.sin(x / 38)) return alt ? '#8CC084' : '#79B173'; return alt ? '#5E97CE' : '#79ABDB'; }
+  if (th === 'flower') { const r = Math.hypot(x - 135, y - 120); if (r < 30) return alt ? '#F6C94C' : '#F2B13A'; if (r < 90 && y < 190) return alt ? '#EE8FA6' : '#F3AABB'; if (y > 190) return alt ? '#7DB46F' : '#93C484'; return alt ? '#CFE6F2' : '#E2F0F7'; }
+  if (Math.hypot(x - 80, y - 70) < 40) return alt ? '#FFF3B0' : '#FBE58A'; if (y < 160) return alt ? '#3C5A8A' : '#4A6B9C'; return alt ? '#6E8F5C' : '#5D7D4D';
+}
+const GC = {};
+function glass(seed, n) {
+  const key = seed + '_' + n; if (GC[key]) return GC[key];
+  const R = rng(seed), Sz = 270, th = THEMES[seed % 3], pts = [];
+  for (let i = 0; i < n; i++) pts.push([12 + R() * (Sz - 24), 12 + R() * (Sz - 24)]);
+  const cells = pts.map((p, i) => {
+    let poly = [[0, 0], [Sz, 0], [Sz, Sz], [0, Sz]];
+    for (let j = 0; j < n && poly.length; j++) {
+      if (i === j) continue;
+      const ax = pts[j][0] - p[0], ay = pts[j][1] - p[1], mx = (p[0] + pts[j][0]) / 2, my = (p[1] + pts[j][1]) / 2, out = [];
+      for (let k = 0; k < poly.length; k++) {
+        const P = poly[k], Q = poly[(k + 1) % poly.length], dp = (P[0] - mx) * ax + (P[1] - my) * ay, dq = (Q[0] - mx) * ax + (Q[1] - my) * ay;
+        if (dp <= 0) out.push(P);
+        if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) { const t = dp / (dp - dq); out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
+      }
+      poly = out;
+    }
+    let cx = 0, cy = 0; poly.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= poly.length || 1; cy /= poly.length || 1;
+    return { pts: poly.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), fill: color(cx, cy, i, th) };
+  });
+  const order = cells.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return (GC[key] = { cells, order });
+}
+const glassSVG = (seed, n, filled, size, label) => { const g = glass(seed, n), on = new Set(g.order.slice(0, filled)); return `<svg viewBox="0 0 270 270" width="${size}" height="${size}" role="img" aria-label="${esc(label)}" style="display:block;border-radius:6px;border:${size > 100 ? 6 : 3}px solid #5A4A3A;background:#5A4A3A;box-sizing:content-box">${g.cells.map((c, i) => `<polygon points="${c.pts}" fill="${on.has(i) ? c.fill : '#FFFDF8'}" stroke="#5A4A3A" stroke-width="${size > 100 ? 2.5 : 4}" stroke-linejoin="round"/>`).join('')}</svg>`; };
+function colorInfo(c) {
+  const filled = Math.floor(c.bal / c.unit);
+  const total = c.goal ? c.goal / c.unit : Infinity;
+  const sheets = c.goal ? Math.ceil(total / 30) : Infinity;
+  let idx = Math.floor(filled / 30); if (c.goal && idx >= sheets) idx = sheets - 1;
+  const per = c.goal ? Math.min(30, total - idx * 30) : 30;
+  const here = Math.min(per, filled - idx * 30);
+  const seed = (c.seeds && c.seeds[idx]) || (c.seed0 + idx * 7919);
+  return { filled, total, sheets, idx, per, here, seed, done: c.goal && filled >= total };
+}
+function afterDeposit(c) {
+  if (c.style !== 'color') return;
+  const filled = Math.floor(c.bal / c.unit), total = c.goal ? c.goal / c.unit : Infinity;
+  let complete = Math.floor(filled / 30); if (c.goal && filled >= total) complete = Math.ceil(total / 30);
+  c.doneMax = c.doneMax || 0;
+  for (let s = c.doneMax; s < complete; s++) {
+    const per = c.goal ? Math.min(30, total - s * 30) : 30;
+    S.collection.push({ seed: (c.seeds && c.seeds[s]) || (c.seed0 + s * 7919), n: per, name: c.name, date: md(new Date()) });
+  }
+  c.doneMax = Math.max(c.doneMax, complete);
+}
+function scatLog(c, text, amt) { if (c.style === 'ledger') { c.log = c.log || []; c.log.unshift({ d: md(new Date()), t: text, a: amt }); if (c.log.length > 60) c.log.length = 60; } }
+
+/* ---------- 키패드 ---------- */
+let KP = null; // {get:()=>n, set:n=>{}}
+const padHTML = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'].map(k => `<button data-act="key" data-k="${k}" aria-label="${k === 'del' ? '지우기' : k}">${k === 'del' ? '←' : k}</button>`).join('')}</div>`;
+function pressKey(k) { if (!KP) return; let s = String(KP.get() || ''); s = k === 'del' ? s.slice(0, -1) : (s + k).replace(/^0+/, ''); if (s.length > 8) return; KP.set(Number(s) || 0); render(); }
+const unitCheck = (amt, unit, max, maxMsg, verb) => !amt ? { ok: false, bad: false, msg: won(unit) + '원 단위로 적어주세요' } : amt % unit ? { ok: false, bad: true, msg: won(unit) + '원 단위로만 ' + (verb || '뺄') + ' 수 있어요' } : amt > max ? { ok: false, bad: true, msg: maxMsg } : { ok: true, bad: false, msg: won(unit) + '원 단위 · 좋아요' };
+const dispHTML = (n, chk) => `<div class="disp ${chk && chk.bad ? 'bad' : ''}"><span>${won(n)}</span><em>원</em></div>${chk ? `<div class="tiny ${chk.bad ? 'err' : ''}">${esc(chk.msg)}</div>` : ''}`;
+const sheetHead = (title, sub) => `<div class="row"><div><h2>${esc(title)}</h2>${sub ? `<div class="tiny" style="margin-top:4px">${esc(sub)}</div>` : ''}</div><button class="x" data-act="closeSheet" aria-label="닫기">${X_ICON}</button></div>`;
+
+/* ---------- 화면: 책상 ---------- */
+function deskScreen() {
+  const T = totals(), ws = weekStart(), we = addD(ws, 6), savTotal = S.save + S.scats.reduce((a, c) => a + c.bal, 0);
+  const cover = S.week
+    ? `<div style="position:absolute;left:46px;right:60px;bottom:26px;transform:rotate(1.5deg);background:#FFFBEF;border-radius:10px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:2px"><span class="g small" style="font-size:16px">이번 주 남은 돈</span><span class="j" style="font-size:24px;color:${T.left < 0 ? '#B84A35' : '#24476B'}">${won(T.left)}원</span><span class="tiny">${won(T.spent)}원 | ${won(T.alloc)}원</span></div>`
+    : `<div style="position:absolute;left:46px;right:60px;bottom:26px;transform:rotate(-2deg);background:#FFFBEF;border:2px dashed #B84A35;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between"><span><span class="g small" style="font-size:15px;display:block">바인더가 비었어요</span><span class="g b" style="font-size:22px;color:#8A3B2C">이번 주 예산 짜기</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A3B2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>`;
+  const m = S.week ? coach('', T.alloc, T.cash, T.extra) : { c: '', a: '새로운 한 주예요!', b: '주간 바인더를 눌러서 이번 주 예산을 짜볼까요?' };
+  return `<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">책상</h1>
+<div style="display:flex;justify-content:flex-end;height:56px;margin-right:16px;flex:none">
+<button data-act="go" data-to="stats" aria-label="기록장 펼치기" style="position:relative;width:96px;height:56px;transform:rotate(4deg);border:0;border-radius:6px;background:#BFD3A8;box-shadow:0 6px 14px rgba(70,90,50,.22);padding:0">
+<span style="position:absolute;left:8px;right:8px;top:-5px;height:10px;background-image:radial-gradient(circle,#8C8C8C 2.5px,transparent 3px);background-size:12px 10px;background-repeat:repeat-x"></span>
+<span class="g b" style="position:absolute;left:10px;right:10px;top:16px;bottom:10px;background:#FFFBEF;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#3B4A2F">기록장</span></button></div>
+<button data-act="${S.week ? 'go' : 'startBudget'}" data-to="weekly" aria-label="주간 바인더 펼치기" style="position:relative;flex:none;height:clamp(212px,30vh,250px);margin-right:16px;border:0;border-radius:6px 20px 20px 6px;background:#A3BDD3;box-shadow:0 12px 26px rgba(60,80,110,.22);padding:0;text-align:left">
+<div style="position:absolute;inset:10px;border:2px dashed rgba(255,255,255,.85);border-radius:4px 14px 14px 4px"></div>
+<span style="position:absolute;left:10px;top:0;bottom:0;width:24px;background:rgba(40,70,110,.12)"></span>
+<span style="position:absolute;right:-16px;top:34px;width:16px;height:44px;border-radius:0 6px 6px 0;background:#D5E8C9"></span><span style="position:absolute;right:-16px;top:84px;width:16px;height:44px;border-radius:0 6px 6px 0;background:#F6DDB8"></span><span style="position:absolute;right:-16px;top:134px;width:16px;height:44px;border-radius:0 6px 6px 0;background:#FFFBEF"></span>
+<span style="position:absolute;right:34px;top:0;bottom:0;width:10px;background:#C96F5A"></span>
+<span class="g b" style="position:absolute;left:46px;top:24px;background:#FFFBEF;padding:4px 12px;border-radius:4px;font-size:22px;color:#3B3B3B">주간 바인더</span>
+<span class="g b" style="position:absolute;left:48px;top:70px;font-size:18px;color:#24476B">${md(ws)} 월 – ${md(we)} 일</span>
+${cover}</button>
+<button data-act="go" data-to="savings" aria-label="저축 바인더 펼치기" style="position:relative;flex:none;height:clamp(178px,23vh,200px);margin-right:16px;border:0;border-radius:6px 20px 20px 6px;background:#E6B49E;box-shadow:0 12px 26px rgba(120,70,50,.2);padding:0;text-align:left">
+<div style="position:absolute;inset:10px;border:2px dashed rgba(255,255,255,.75);border-radius:4px 14px 14px 4px"></div>
+<span style="position:absolute;left:10px;top:0;bottom:0;width:24px;background:rgba(120,60,40,.12)"></span>
+<span style="position:absolute;right:70px;bottom:-22px;width:14px;height:48px;background:#8E5BA6;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)"></span>
+<span class="g b" style="position:absolute;left:46px;top:24px;background:#FFFBEF;padding:4px 12px;border-radius:4px;font-size:22px;color:#3B3B3B">저축 바인더</span>
+<div style="position:absolute;left:46px;right:40px;bottom:26px;transform:rotate(-1.5deg);background:#FFFBEF;border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:2px"><span class="g small" style="font-size:16px">총 저축액</span><span class="j" style="font-size:24px;color:#3A2219">${won(savTotal)}원</span></div></button>
+${closeDue() ? `<button class="btn" data-act="openReport" style="flex:none">이번 주 마감하기</button>` : ''}
+<div style="margin-top:auto">${coachHTML(m, true)}</div>`;
+}
+
+/* ---------- 화면: 예산 짜기 ---------- */
+function startBudget() {
+  if (S.week) { go('weekly'); return; }
+  ui.budget = { step: 'calc', typed: 0, takes: [], amts: {}, sel: S.wcats[0].id };
+  go('budget');
+}
+function budgetTotal() { const b = ui.budget; return b.typed + b.takes.reduce((a, t) => a + t.amt, 0); }
+function budgetScreen() {
+  const b = ui.budget, total = budgetTotal(), ws = mondayOf(new Date());
+  let body = '';
+  if (b.step === 'calc') {
+    KP = { get: () => b.typed, set: v => { b.typed = v; } };
+    const okUnit = b.typed % 1000 === 0, ok = total > 0 && okUnit;
+    const tk = b.takes.reduce((a, t) => a + t.amt, 0);
+    body = `<h1 style="font-size:30px">이번 주 예산 짜기</h1>
+<div style="background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border-radius:6px 18px 18px 6px;box-shadow:0 8px 20px rgba(90,70,40,.15);padding:18px;display:flex;flex-direction:column;gap:10px">
+<span class="g small" style="font-size:18px">이번 주에 쓸 돈</span>
+<div class="row" style="justify-content:flex-end;border-bottom:2px solid #2B2B2B;padding-bottom:6px;gap:6px"><span class="j" style="font-size:42px;line-height:1">${won(total)}</span><span class="j" style="font-size:22px">원</span></div>
+${tk ? `<span class="small" style="text-align:right">입력 ${won(b.typed)}원 + 저축에서 ${won(tk)}원</span>` : ''}
+<div class="row"><button class="chip ${tk ? 'on' : ''}" data-act="${tk ? 'clearTakes' : 'openTake'}">${tk ? b.takes.map(t => esc(t.name) + ' ' + won(t.amt) + '원').join(', ') + ' ✕' : '+ 저축에서 가져오기'}</button><span class="tiny err">${!okUnit ? '천 원 단위로 입력해요' : ''}</span></div></div>
+${padHTML().replace('class="pad"', 'class="pad" style="gap:10px"')}
+<button class="btn" data-act="budgetNext" ${ok ? '' : 'disabled'} style="margin-top:auto">예산 넣기</button>`;
+  } else {
+    const sel = b.sel;
+    KP = { get: () => b.amts[sel] || 0, set: v => { const others = S.wcats.reduce((a, k) => a + (k.id === sel ? 0 : (b.amts[k.id] || 0)), 0); if (others + v <= total) b.amts[sel] = v; } };
+    const used = S.wcats.reduce((a, k) => a + (b.amts[k.id] || 0), 0), left = total - used;
+    const bad = S.wcats.some(k => (b.amts[k.id] || 0) % 1000);
+    const pile = split(left);
+    body = `<h1 style="font-size:28px">칸마다 나눠 담기</h1>
+<div style="border-radius:18px;background:rgba(255,255,255,.6);border:1.5px solid #C9D6E2;box-shadow:inset 0 0 0 5px rgba(255,255,255,.7);padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:none">
+<div class="row base"><span class="g small" style="font-size:18px">아직 안 나눈 돈</span><span class="j" style="font-size:26px">${won(left)}원</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;min-height:30px">${[['t', 't10', '만원'], ['f', 't5', '오천원'], ['o', 't1', '천원']].filter(([k]) => pile[k]).map(([k, cl, lb], i) => `<span class="${cl} j" style="padding:5px 10px;border-radius:6px;border:1.5px solid;font-size:15px;${ui.anim ? `animation:flyIn .6s ${i * 0.12}s both` : ''}">${lb} ×${pile[k]}</span>`).join('')}</div></div>
+<style>@keyframes flyIn{from{transform:translate(60px,-240px) rotate(25deg);opacity:0}to{transform:none;opacity:1}}</style>
+<div class="list" style="flex:1;min-height:0">${S.wcats.map(k => { const n = b.amts[k.id] || 0, p = split(n), parts = [['t', '만'], ['f', '오천'], ['o', '천']].filter(([q]) => p[q]).map(([q, l]) => l + '×' + p[q]).join(' · '); return `<button class="item ${k.id === sel ? 'sel' : ''}" data-act="bSel" data-id="${k.id}"><span><span class="nm">${esc(k.name)}</span><span class="tiny ${n % 1000 ? 'err' : ''}" style="display:block;margin-top:3px">${n % 1000 ? '천 원 단위로 넣어요' : parts || (k.fixed ? '안 나눈 돈은 여기로' : '눌러서 금액 입력')}</span></span><span class="amt">${n ? won(n) : '—'}</span></button>`; }).join('')}</div>
+${padHTML()}
+<div class="row"><span class="tiny ${bad ? 'err' : ''}" style="flex:1">${bad ? '천 원 단위로만 나눌 수 있어요' : left > 0 ? '완료하면 남은 ' + won(left) + '원은 기타로 가요' : '다 나눴어요!'}</span><button class="btn" data-act="budgetDone" ${bad ? 'disabled' : ''}>완료</button></div>`;
+  }
+  return `<div class="top">${BACK('desk')}<span class="g b" style="font-size:18px;color:#24476B">${md(ws)} 월 – ${md(addD(ws, 6))} 일</span></div>${body}`;
+}
+function takeSheet() {
+  const sh = ui.sheet; const c = S.scats.find(x => x.id === sh.cat);
+  KP = { get: () => sh.amt, set: v => { sh.amt = v; } };
+  const chk = c ? unitCheck(sh.amt, c.unit, c.bal, '잔액 ' + won(c.bal) + '원보다 많아요') : { ok: false, bad: false, msg: '저축 칸을 먼저 골라주세요' };
+  if (!S.scats.length) return `${sheetHead('저축 바인더에서 가져오기')}<p class="small">아직 저축 칸이 없어요. 저축 바인더 맨 뒤에서 만들 수 있어요.</p>`;
+  return `${sheetHead('저축 바인더에서 가져오기')}
+<div class="list" style="max-height:200px">${S.scats.map(x => `<button class="item ${x.id === sh.cat ? 'sel' : ''}" data-act="pickCat" data-id="${x.id}" ${x.bal ? '' : 'disabled'}><span><span class="nm">${esc(x.name)}</span><span class="tiny" style="display:block;margin-top:3px">${x.style === 'color' ? '색칠형' : '기입장형'} · ${won(x.unit)}원 단위</span></span><span class="amt">${won(x.bal)}원</span></button>`).join('')}</div>
+${dispHTML(sh.amt, chk)}${padHTML()}
+<input class="txt" id="reason" placeholder="왜 빼나요? (예: 여행 경비)" value="${esc(sh.reason || '')}" maxlength="20">
+<button class="btn" data-act="doTake" ${chk.ok ? '' : 'disabled'}>투명 바인더로 보내기</button>`;
+}
+
+/* ---------- 화면: 주간 바인더 ---------- */
+function weeklyPages() { return S.wcats.map(k => ({ k })).concat([{ add: true }]); }
+function weeklyPageHTML(i) {
+  const pg = weeklyPages()[i];
+  if (pg.add) return `<div class="rings"><i></i><i></i><i></i><i></i></div><div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<button class="btn2" data-act="openAdd" data-b="w" style="border:2px dashed #C9B89E;background:none;font-size:21px;min-height:56px">+ 새 주간 칸 만들기</button>
+<button class="btn2" data-act="openEdit" data-b="w" style="background:none">칸 편집</button>
+<button class="btn" data-act="openReport" style="margin-top:20px">이번 주 마감하기</button>
+<span class="tiny" style="text-align:center">일요일 저녁 8시가 지나면 책상에도 마감 버튼이 떠요.</span></div>`;
+  const k = pg.k, c = wc(k.id) || { alloc: 0, cash: 0, extra: 0 };
+  const m = coach(k.name, c.alloc, c.cash, c.extra);
+  return `<div class="rings"><i></i><i></i><i></i><i></i></div>
+<div class="row base"><h1>${esc(k.name)}</h1><span class="small">남음 ${won(c.cash)} · 예산 ${won(c.alloc)}원</span></div>
+${billsHTML(c.cash) || (c.alloc > 0 ? `<span class="g" style="font-size:22px;color:#6B5A45">이번 주 ${esc(k.name)} 끝!</span>` : '')}
+${c.alloc > 0 || c.extra > 0 ? coachHTML(m) : ''}
+<div class="foot"><div class="row"><span class="${c.extra > 0 ? 'err' : ''}" style="color:#6B5A45">추가 지출 ${won(c.extra)}원</span><span style="color:#6B5A45">동전 지갑 ${won(c.cash % 1000)}원</span></div>
+${c.pend ? `<span style="align-self:flex-start;padding:4px 8px;border-radius:8px;background:#F8E1DA;color:#8A3B2C;font-size:12px">${esc(c.pend.name)}에서 ${won(c.pend.amt)}원 메꿀 예정</span>` : ''}</div>`;
+}
+function weeklyScreen() {
+  const P = weeklyPages(); if (ui.wpage >= P.length) ui.wpage = P.length - 1;
+  const pg = P[ui.wpage], T = totals();
+  return `<div class="top">${BACK('desk')}<div style="transform:rotate(2deg);background:#FFFBEF;padding:6px 12px;box-shadow:0 3px 8px rgba(90,70,40,.15);text-align:right"><span class="g small" style="font-size:14px;display:block">남은 돈</span><span class="j" style="font-size:19px;color:${T.left < 0 ? '#B84A35' : '#2B2B2B'}">${won(T.left)}원</span><span class="tiny" style="display:block">${won(T.spent)}원 | ${won(T.alloc)}원</span></div></div>
+<div class="row" style="margin-left:14px"><span class="g b" style="font-size:19px;color:#4A4237">${ui.wpage + 1} / ${P.length} · ${pg.add ? '새 칸' : esc(pg.k.name)}</span><button class="btn2" data-act="openToc" data-b="w" style="min-height:40px;border-radius:20px">목차</button></div>
+<div class="page" id="pg" data-book="w">${weeklyPageHTML(ui.wpage)}</div>
+${pg.add ? '' : `<div class="row" style="gap:8px"><button class="btn2" data-act="openMove" style="flex:none">옮기기</button><button class="btn" data-act="openSpend" style="flex:1">지출 입력</button></div>`}`;
+}
+function spendSheet() {
+  const sh = ui.sheet, k = S.wcats.find(x => x.id === sh.cat), c = wc(sh.cat);
+  KP = { get: () => sh.amt, set: v => { sh.amt = v; } };
+  if (sh.ask) {
+    const ex = sh.amt - c.cash;
+    return `${sheetHead('모자란 돈은 어떻게 할까요?')}
+<p style="margin:0;font-size:15px;line-height:1.45">가진 돈 ${won(c.cash)}원을 다 내도 <b class="err">${won(ex)}원</b>이 모자라요. 나중에 주간 마감할 때 저축에서 메꿀까요?</p>
+<div class="list" style="max-height:230px">${S.scats.map(v => { const can = Math.floor(Math.min(v.bal, ex) / v.unit) * v.unit; return `<button class="item" data-act="spendPend" data-id="${v.id}" data-can="${can}" ${can ? '' : 'disabled'}><span><span class="nm">${esc(v.name)}에서 메꿀래요</span><span class="tiny ${can ? '' : 'err'}" style="display:block;margin-top:3px">${!can ? '단위(' + won(v.unit) + '원)가 커서 메꿀 수 없어요' : can < ex ? won(can) + '원까지 메꿀 수 있어요' : won(v.unit) + '원 단위'}</span></span><span class="amt">${won(v.bal)}원</span></button>`; }).join('') || '<p class="small">저축 칸이 없어요.</p>'}</div>
+<button class="btn2" data-act="spendPend" data-id="">아니요, 기록만 할래요</button>
+<span class="tiny">지금은 돈이 안 움직이고, 마감 리포트에 미리 채워져요.</span>`;
+  }
+  const over = sh.amt > c.cash;
+  return `${sheetHead(k.name + '에서 내기')}
+<div class="row" style="justify-content:flex-end;border-bottom:2px solid #2B2B2B;padding-bottom:6px;gap:6px"><span class="j" style="font-size:40px;line-height:1">${won(sh.amt)}</span><span class="j" style="font-size:22px">원</span></div>
+<span class="small ${over ? 'err' : ''}">${over ? '가진 돈 ' + won(c.cash) + '원보다 많아요. 모자란 ' + won(sh.amt - c.cash) + '원은 추가 지출로 기록돼요' : '지폐 + 동전 ' + won(c.cash) + '원 있어요'}</span>
+${padHTML()}<button class="btn" data-act="doSpend" ${sh.amt > 0 ? '' : 'disabled'}>내기</button>`;
+}
+function chipsFor(amount) { const b = split(Math.floor(amount / 1000) * 1000), c = amount % 1000, out = []; if (b.t) out.push({ cl: 't10', l: '만원 ×' + b.t }); if (b.f) out.push({ cl: 't5', l: '오천원 ×' + b.f }); if (b.o) out.push({ cl: 't1', l: '천원 ×' + b.o }); if (c) out.push({ cl: 'coin', l: '동전 ' + won(c) + '원' }); return out; }
+function fly(chips, kind, where) {
+  if (!chips.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pg = $('#pg'), app = $('#app'); if (!app) return;
+  const top = pg ? (where === 'bottom' ? pg.offsetTop + pg.offsetHeight - 120 : pg.offsetTop + 70) : 160;
+  const w = document.createElement('div'); w.className = 'fly'; w.setAttribute('aria-hidden', 'true'); w.style.top = top + 'px';
+  w.innerHTML = chips.map((c, i) => `<span class="${c.cl}" style="animation:${kind} ${kind === 'drop' ? 1.3 : 0.9}s ${i * 0.12}s ${kind === 'drop' ? 'ease-out' : 'ease-in'} both">${esc(c.l)}</span>`).join('');
+  app.appendChild(w); setTimeout(() => w.remove(), 2200);
+}
+function paySpend(pendId, pendAmt) {
+  const sh = ui.sheet, c = wc(sh.cat), amt = sh.amt, k = S.wcats.find(x => x.id === sh.cat);
+  let msg;
+  if (amt > c.cash) {
+    const ex = amt - c.cash; var outChips = chipsFor(c.cash), inChips = []; c.extra += ex; c.cash = 0;
+    if (pendId) { const v = S.scats.find(x => x.id === pendId); c.pend = { id: v.id, name: v.name, amt: ((c.pend && c.pend.id === v.id) ? c.pend.amt : 0) + pendAmt }; }
+    msg = won(amt) + '원 냈어요 · 모자란 ' + won(ex) + '원은 ' + (pendId ? (pendAmt < ex ? '추가 지출로 기록하고, 그중 ' + won(pendAmt) + '원은 ' : '') + S.scats.find(x => x.id === pendId).name + '에서 메꿀 예정이에요' : '추가 지출로 기록했어요');
+  } else {
+    const coins = c.cash % 1000, b = split(c.cash - coins), cu = Math.min(coins, amt), r = amt - cu;
+    let best = null;
+    for (let t = 0; t <= b.t; t++) for (let f = 0; f <= b.f; f++) for (let o = 0; o <= b.o; o++) { const p = t * 1e4 + f * 5e3 + o * 1e3; if (p < r) continue; const ov = p - r, n = t + f + o; if (!best || ov < best.ov || (ov === best.ov && n < best.n)) best = { ov, n, t, f, o }; }
+    c.cash -= amt;
+    var outChips = [], inChips = [];
+    if (best) { if (best.t) outChips.push({ cl: 't10', l: '만원 ×' + best.t }); if (best.f) outChips.push({ cl: 't5', l: '오천원 ×' + best.f }); if (best.o) outChips.push({ cl: 't1', l: '천원 ×' + best.o }); }
+    if (cu) outChips.push({ cl: 'coin', l: '동전 ' + won(cu) + '원' });
+    if (best && best.ov) inChips = chipsFor(best.ov).map(x => ({ cl: x.cl, l: '거스름돈 ' + x.l }));
+    msg = won(amt) + '원 냈어요' + (best && best.ov ? ' · 거스름돈 ' + won(best.ov) + '원' : '');
+  }
+  ui.sheet = null; ui.toast = msg; persist(); render();
+  fly(outChips, 'out');
+  if (inChips.length) setTimeout(() => fly(inChips, 'drop', 'bottom'), 600);
+}
+function moveSheet() {
+  const sh = ui.sheet, c = wc(sh.from), k = S.wcats.find(x => x.id === sh.from);
+  KP = { get: () => sh.amt, set: v => { sh.amt = v; } };
+  const okAmt = sh.amt > 0 && sh.amt <= c.cash && sh.to;
+  return `${sheetHead(k.name + '에서 옮기기', '지금 ' + won(c.cash) + '원 있어요')}
+<span class="tiny">어디로</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap">${S.wcats.filter(x => x.id !== sh.from).map(x => `<button class="chip ${sh.to === x.id ? 'on' : ''}" data-act="moveTo" data-id="${x.id}" style="border-style:solid">${esc(x.name)}</button>`).join('')}</div>
+${dispHTML(sh.amt, { bad: sh.amt > c.cash, msg: sh.amt > c.cash ? '가진 돈보다 많아요' : !sh.to ? '옮길 칸을 골라주세요' : josa(S.wcats.find(x => x.id === sh.to).name, '으로', '로') + ' 옮겨요' })}${padHTML()}
+<button class="btn" data-act="doMove" ${okAmt ? '' : 'disabled'}>옮기기</button>`;
+}
+
+/* ---------- 화면: 주간 마감 리포트 ---------- */
+function openReport() {
+  if (!S.week) { ui.toast = '아직 이번 주 예산이 없어요'; render(); return; }
+  const covers = [];
+  S.wcats.forEach(k => { const c = wc(k.id); if (c && c.pend) { const f = covers.find(x => x.id === c.pend.id); if (f) f.amt += c.pend.amt; else covers.push({ id: c.pend.id, name: c.pend.name, amt: c.pend.amt }); } });
+  ui.report = { balance: null, covers, done: false, saved: 0 };
+  go('report');
+}
+function reportCalc() {
+  const T = totals(), r = ui.report, expected = T.left, base = r.balance == null ? expected : r.balance;
+  const coverSum = r.covers.reduce((a, c) => a + c.amt, 0);
+  return { T, expected, base, coverSum, save: base + coverSum, diff: r.balance == null ? 0 : expected - r.balance };
+}
+function reportScreen() {
+  const r = ui.report;
+  if (r.done) return `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px">
+<div style="transform:rotate(-1deg);background:#E6B49E;border-radius:6px 18px 18px 6px;padding:10px;width:100%;box-shadow:0 14px 34px rgba(40,30,20,.3);animation:pop .35s"><div style="border:2px dashed rgba(255,255,255,.8);border-radius:4px 12px 12px 4px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">${ROBOT.replace('width="52" height="47"', 'width="110" height="99"')}<span class="g" style="font-size:20px;color:#3A2219">이번 주</span><span class="j" style="font-size:34px;color:#3A2219">${won(r.saved)}원 세이브!</span><span class="small" style="color:#3A2219">${r.saved ? '저축 바인더의 이번 주 세이브에 들어갔어요' : '이번 주는 세이브할 돈이 없었어요. 다음 주엔 꼭!'}</span></div></div>
+<button class="btn" data-act="startBudget" style="width:100%">다음 주 예산 짜기</button><button class="btn2" data-act="go" data-to="desk" style="background:none;border:0">나중에 짤래요 (책상으로)</button></div>`;
+  const C = reportCalc(), ws = parse(S.week.start), last = S.history[S.history.length - 1];
+  const rows = S.wcats.map(k => { const c = wc(k.id); if (!c) return ''; const sp = spentOf(c); return `<div class="row"><span class="g b" style="font-size:19px">${esc(k.name)}</span>${c.extra > 0 ? `<span style="display:flex;align-items:center;gap:8px"><span class="g b err" style="font-size:16px;transform:rotate(-4deg)">${won(c.extra)} 초과!</span><span class="err" style="font-size:14px;padding:2px 8px;border:2px solid #C0392B;border-radius:50% 45% 55% 48%">${won(sp)} / ${won(c.alloc)}원</span></span>` : `<span style="font-size:14px">${won(sp)} / ${won(c.alloc)}원</span>`}</div>`; }).join('');
+  const cmp = last ? (C.T.spent < last.spent ? `<span class="g" style="font-size:17px;color:#2E6B3F">지난주보다 ${won(last.spent - C.T.spent)}원 덜 썼어요</span>` : C.T.spent > last.spent ? `<span class="g err" style="font-size:17px">지난주보다 ${won(C.T.spent - last.spent)}원 더 썼어요</span>` : '<span class="g" style="font-size:17px">지난주랑 똑같이 썼어요</span>') : '';
+  const over = S.wcats.find(k => { const c = wc(k.id); return c && c.extra > 0; });
+  const m = C.diff > 0 ? { a: '기록 못 한 지출이 ' + won(C.diff) + '원 있었네요.', b: '다음 주엔 바로바로 적어봐요!' } : over ? { a: josa(over.name, '이', '가') + ' ' + won(wc(over.id).extra) + '원 넘쳤어요.', b: '다음 주엔 ' + over.name + ' 예산을 조금 늘려볼까요?' } : { a: '이번 주 정말 잘 지켰어요!', b: '남은 돈은 저축 바인더로 보낼게요.' };
+  return `<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-top:6px">
+<div style="position:relative;transform:rotate(-1deg);background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 29px,#EFE7DA 29px 30px);border-radius:6px 18px 18px 6px;box-shadow:0 14px 34px rgba(40,30,20,.28);padding:20px 18px 16px;display:flex;flex-direction:column;gap:11px;animation:pop .35s">
+<span style="position:absolute;top:-10px;left:50%;margin-left:-40px;width:80px;height:22px;background:rgba(163,189,211,.75);transform:rotate(-3deg)"></span>
+<div class="row base"><h1 style="font-size:28px">이번 주 리포트</h1><span class="g b" style="font-size:17px;color:#24476B">${md(ws)} – ${md(addD(ws, 6))}</span></div>
+<div class="row base" style="padding-bottom:8px;border-bottom:1.5px dashed #DCCFBC"><span class="g small" style="font-size:18px">쓴 돈 / 주간 예산</span><span class="j" style="font-size:19px">${won(C.T.spent)} / ${won(C.T.alloc)}원</span></div>
+<div style="display:flex;flex-direction:column;gap:6px">${rows}</div>${cmp}
+<div style="background:#F3EEE5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<span class="g b" style="font-size:18px">실제 잔액 맞추기</span>
+<div class="row"><span class="tiny" style="flex:1">주간 계좌 잔액을 확인하고 적어주세요 (앱 기준 ${won(C.expected)}원)</span><button data-act="openBal" style="width:112px;height:44px;border-radius:10px;border:1.5px solid #CDBFA9;background:#fff;text-align:right;padding:0 10px" class="j"><span style="font-size:18px;color:${r.balance == null ? '#A89A88' : '#2B2B2B'}">${r.balance == null ? '0' : won(r.balance)}</span></button><span class="j">원</span></div>
+${r.balance == null ? '' : `<span class="tiny ${C.diff > 0 ? 'err' : ''}" style="${C.diff <= 0 ? 'color:#2E6B3F' : ''}">${C.diff > 0 ? '기록 못 한 지출 ' + won(C.diff) + '원 → 세이브에서 빠져요' : C.diff < 0 ? '앱보다 ' + won(-C.diff) + '원 많아요 → 세이브에 더해요' : '앱이랑 딱 맞아요!'}</span>`}</div>
+<div class="row base"><span class="g b" style="font-size:18px;color:#6B5A45">세이브할 돈</span><span class="j" style="font-size:26px;color:${C.save < 0 ? '#B84A35' : '#24476B'};white-space:nowrap">${won(C.save)}원</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">${r.covers.map((c, i) => `<button class="chip on" data-act="rmCover" data-i="${i}">${esc(c.name)} 저축에서 ${won(c.amt)}원 메꿈 ✕</button>`).join('')}${C.T.extra > C.coverSum && S.scats.length ? '<button class="chip" data-act="openCover">저축에서 메꾸기</button>' : ''}</div>
+${coachHTML(m)}</div></div>
+<div id="fly" style="display:flex;justify-content:center;gap:8px;min-height:30px"></div>
+<button class="btn" data-act="closeWeek" style="flex:none">마감하고 저축 바인더로 보내기</button>`;
+}
+function balSheet() { const sh = ui.sheet; KP = { get: () => sh.amt, set: v => { sh.amt = v; } }; return `${sheetHead('주간 계좌 잔액', '은행 앱에서 확인한 금액을 적어주세요')}${dispHTML(sh.amt, { bad: false, msg: '앱 기준 남은 돈은 ' + won(reportCalc().expected) + '원이에요' })}${padHTML()}<button class="btn" data-act="saveBal">확인</button>`; }
+function coverSheet() {
+  const sh = ui.sheet, C = reportCalc(), need = C.T.extra - C.coverSum, c = S.scats.find(x => x.id === sh.cat);
+  KP = { get: () => sh.amt, set: v => { sh.amt = v; } };
+  const max = c ? Math.min(c.bal, need) : 0;
+  const chk = !c ? { ok: false, bad: false, msg: '저축을 먼저 골라주세요' } : unitCheck(sh.amt, c.unit, max, need <= c.bal ? '초과한 ' + won(need) + '원까지만 메꿀 수 있어요' : '잔액보다 많아요');
+  return `${sheetHead('어느 저축에서 메꿀까요?', '메꿀 수 있는 초과 ' + won(need) + '원')}
+<div class="list" style="max-height:200px">${S.scats.map(v => { const can = Math.floor(Math.min(v.bal, need) / v.unit) * v.unit; return `<button class="item ${v.id === sh.cat ? 'sel' : ''}" data-act="pickCat" data-id="${v.id}" ${can ? '' : 'disabled'}><span><span class="nm">${esc(v.name)}</span><span class="tiny ${can ? '' : 'err'}" style="display:block;margin-top:3px">${can ? won(v.unit) + '원 단위' : '단위가 커서 메꿀 수 없어요'}</span></span><span class="amt">${won(v.bal)}원</span></button>`; }).join('')}</div>
+${dispHTML(sh.amt, chk)}${padHTML()}<button class="btn" data-act="doCover" ${chk.ok ? '' : 'disabled'}>메꾸기</button>`;
+}
+function closeWeek() {
+  const C = reportCalc(), r = ui.report, ws = parse(S.week.start);
+  r.covers.forEach(cv => { const c = S.scats.find(x => x.id === cv.id); if (!c) return; const a = Math.min(cv.amt, c.bal); c.bal -= a; scatLog(c, '지난주 초과 메꾸기', -a); });
+  const saved = Math.max(0, C.save);
+  S.save += saved;
+  S.history.push({ start: S.week.start, budget: C.T.alloc, spent: C.T.alloc - C.base, saved, cats: S.wcats.map(k => { const c = wc(k.id); return c ? { name: k.name, alloc: c.alloc, spent: spentOf(c), over: c.extra > 0 } : null; }).filter(Boolean) });
+  if (S.history.length > 104) S.history.shift();
+  S.week = null; r.done = true; r.saved = saved;
+  persist();
+  const fly = $('#fly');
+  if (fly && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    fly.innerHTML = [['t10', '만원'], ['t5', '오천원'], ['t1', '천원']].map(([cl, l], i) => `<span class="${cl} j" style="padding:6px 10px;border-radius:6px;border:1.5px solid;font-size:14px;animation:away .9s ${i * 0.12}s ease-in both">${l}</span>`).join('') + '<style>@keyframes away{to{transform:translate(40px,-420px) rotate(-30deg);opacity:0}}</style>';
+    setTimeout(render, 1100);
+  } else render();
+}
+
+/* ---------- 화면: 저축 바인더 ---------- */
+function savPages() { return [{ save: true }].concat(S.scats.map(c => ({ c }))).concat([{ col: true }, { add: true }]); }
+function savPageHTML(i) {
+  const pg = savPages()[i], rings = '<div class="rings"><i></i><i></i><i></i><i></i></div>';
+  if (pg.save) {
+    if (ui.split) return rings + splitHTML();
+    return `${rings}<div class="row base"><h1>이번 주 세이브</h1><span class="j" style="font-size:20px">${won(S.save)}원</span></div>
+<span class="small">주간 마감하고 남은 돈이에요. 저축 칸으로 나눠 담아요.</span>
+${billsHTML(S.save) || '<span class="g" style="font-size:22px;color:#6B5A45">다 나눠 담았어요!</span>'}
+${S.save % 1000 ? `<span class="small">동전 ${won(S.save % 1000)}원</span>` : ''}
+<button class="btn" data-act="openSplit" ${S.save > 0 && S.scats.length ? '' : 'disabled'} style="margin-top:auto">카테고리로 나누기</button>
+${!S.scats.length ? '<span class="tiny">먼저 저축 바인더 맨 뒤에서 저축 칸을 만들어주세요.</span>' : ''}`;
+  }
+  if (pg.col) return `${rings}<div class="row base"><h1>컬렉션</h1><span class="small">완성한 그림 ${S.collection.length}장</span></div>
+<span class="small">모든 색칠형 칸에서 다 채운 그림이 여기 모여요.</span>
+<div style="flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start">${S.collection.slice().reverse().map(g => `<div style="display:flex;flex-direction:column;gap:6px"><div style="aspect-ratio:1">${glassSVG(g.seed, g.n, g.n, 130, g.name + ' 칸에서 완성한 그림').replace('width="130" height="130"', 'width="100%" height="100%"').replace('box-sizing:content-box', 'box-sizing:border-box')}</div><span class="row base"><span class="g b" style="font-size:17px">${esc(g.name)}</span><span class="tiny">${esc(g.date)} 완성</span></span></div>`).join('') || '<span class="small" style="grid-column:1/-1">아직 완성한 그림이 없어요. 색칠형 칸을 다 채우면 여기 모여요!</span>'}</div>`;
+  if (pg.add) return `${rings}<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><button class="btn2" data-act="openAdd" data-b="s" style="border:2px dashed #D2B3A6;background:none;font-size:21px;min-height:56px">+ 새 저축 칸 만들기</button><button class="btn2" data-act="openEdit" data-b="s" style="background:none">칸 편집</button></div>`;
+  const c = pg.c;
+  const btns = `<div class="row" style="margin-top:auto;gap:8px"><button class="btn2" data-act="openPut" data-src="save" data-id="${c.id}" style="flex:1;background:#FFF4EF;border-color:#D9B3A3;color:#8A3B2C;font-size:16px">이번 주 세이브에서</button><button class="btn" data-act="openPut" data-src="new" data-id="${c.id}" style="flex:1;font-family:Gaegu;font-weight:700;font-size:17px">새로 넣기</button></div>`;
+  if (c.style === 'ledger') return `${rings}<div class="row base"><h1>${esc(c.name)}</h1><span class="j" style="font-size:22px">${won(c.bal)}원</span></div><span class="small">기입장형 · ${won(c.unit)}원 단위</span>
+<div style="flex:1;min-height:0;overflow-y:auto"><div style="display:grid;grid-template-columns:44px minmax(0,1fr) 80px;gap:6px;padding:6px 0;border-bottom:1.5px solid #D9C7BD" class="tiny"><span>날짜</span><span>내용</span><span style="text-align:right">금액</span></div>
+${(c.log || []).map(l => `<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 80px;gap:6px;align-items:center;min-height:32px;border-bottom:1px dashed #E6D8CF"><span class="g" style="font-size:16px">${esc(l.d)}</span><span class="g" style="font-size:16px;line-height:1.1">${esc(l.t)}</span><span class="j" style="font-size:15px;text-align:right;color:${l.a < 0 ? '#B84A35' : '#2E6B3F'}">${l.a < 0 ? '−' : '+'}${won(Math.abs(l.a))}</span></div>`).join('') || '<p class="small">아직 기록이 없어요.</p>'}</div>${btns}`;
+  const I = colorInfo(c);
+  return `${rings}<div class="row base"><h1>${esc(c.name)}</h1><span class="j" style="font-size:22px">${won(c.bal)}원</span></div><span class="small">색칠형 · 단위 ${won(c.unit)}원${c.goal ? ' · 목표 ' + won(c.goal) + '원' : ''}</span>
+<div style="align-self:center">${glassSVG(I.seed, I.per, I.here, 250, '스테인드글라스 그림, ' + I.per + '조각 중 ' + I.here + '조각 색칠됨')}</div>
+<div class="row"><span class="g b" style="font-size:18px">${I.done ? '목표 달성!' : I.here + ' / ' + I.per + '칸 색칠'}</span><span class="small">색칠표 ${I.idx + 1}${c.goal ? ' / ' + I.sheets : ''}장</span></div>
+${I.here === 0 && !I.done ? '<button class="chip" data-act="reroll" data-id="' + c.id + '" style="align-self:flex-start">그림 다시 뽑기</button>' : ''}${btns}`;
+}
+function splitHTML() {
+  const sp = ui.split, used = S.scats.reduce((a, c) => a + (sp.amts[c.id] || 0), 0), left = S.save - used;
+  let bad = false;
+  KP = { get: () => sp.amts[sp.sel] || 0, set: v => { const o = S.scats.reduce((a, c) => a + (c.id === sp.sel ? 0 : (sp.amts[c.id] || 0)), 0); if (o + v <= S.save) sp.amts[sp.sel] = v; } };
+  const rows = S.scats.map(c => { const a = sp.amts[c.id] || 0, w = a % c.unit !== 0; if (w) bad = true; return `<button class="item ${w ? 'sel' : sp.sel === c.id ? 'navy' : ''}" data-act="splitSel" data-id="${c.id}"><span><span class="nm" style="font-size:18px">${esc(c.name)}</span><span class="tiny ${w ? 'err' : ''}" style="display:block;margin-top:3px">${w ? won(c.unit) + '원 단위로만 넣을 수 있어요' : (c.style === 'color' ? '색칠형' : '기입장형') + ' · ' + won(c.unit) + '원 단위'}</span></span><span class="amt">${a ? won(a) : '—'}</span></button>`; }).join('');
+  return `<div class="row base"><h1 style="font-size:26px">칸마다 나눠 담기</h1><span style="text-align:right"><span class="tiny" style="display:block">아직 안 나눈 돈</span><span class="j" style="font-size:20px;color:${left > 0 ? '#24476B' : '#2E6B3F'}">${won(left)}원</span></span></div>
+<div class="list" style="flex:1;min-height:0">${rows}</div>${padHTML().replace(/class="pad"/, 'class="pad" style="gap:5px"')}
+<div class="row"><button class="btn2" data-act="cancelSplit">취소</button><button class="btn" data-act="doSplit" style="flex:1" ${bad || !used ? 'disabled' : ''}>담기</button></div>`;
+}
+function savingsScreen() {
+  const P = savPages(); if (ui.spage >= P.length) ui.spage = P.length - 1;
+  const pg = P[ui.spage], tot = S.save + S.scats.reduce((a, c) => a + c.bal, 0);
+  const nm = pg.save ? '이번 주 세이브' : pg.col ? '컬렉션' : pg.add ? '새 칸' : pg.c.name;
+  return `<div class="top">${BACK('desk')}<span style="text-align:right"><span class="g small" style="font-size:15px;display:block">총 저축액</span><span class="j" style="font-size:22px;color:#3A2219">${won(tot)}원</span></span></div>
+<div class="row" style="margin-left:14px"><span class="g b" style="font-size:19px;color:#4A4237">${ui.spage + 1} / ${P.length} · ${esc(nm)}</span><button class="btn2" data-act="openToc" data-b="s" style="min-height:40px;border-radius:20px;border-color:#D2B3A6">목차</button></div>
+<div class="page sav" id="pg" data-book="s">${savPageHTML(ui.spage)}</div>`;
+}
+function putSheet() {
+  const sh = ui.sheet, c = S.scats.find(x => x.id === sh.cat);
+  KP = { get: () => sh.amt, set: v => { sh.amt = v; } };
+  const chk = unitCheck(sh.amt, c.unit, sh.src === 'save' ? S.save : 1e9, '이번 주 세이브 ' + won(S.save) + '원보다 많아요', '넣을');
+  return `${sheetHead(c.name + '에 넣기')}
+<div class="row" style="gap:8px">${[['save', '이번 주 세이브 ' + won(S.save) + '원'], ['new', '새로 넣기']].map(([k, l]) => `<button class="item ${sh.src === k ? 'sel' : ''}" data-act="putSrc" data-src="${k}" style="flex:1;justify-content:center;min-height:44px"><span class="nm" style="font-size:16px">${l}</span></button>`).join('')}</div>
+${dispHTML(sh.amt, chk)}${padHTML()}<button class="btn" data-act="doPut" ${chk.ok ? '' : 'disabled'}>넣기</button>`;
+}
+function tocSheet() {
+  const w = ui.sheet.b === 'w';
+  const items = w ? weeklyPages().map((p, i) => ({ n: p.add ? '+ 새 칸 · 칸 편집' : p.k.name, s: p.add ? '' : '남음 ' + won((wc(p.k.id) || { cash: 0 }).cash), i }))
+    : savPages().map((p, i) => ({ n: p.save ? '이번 주 세이브' : p.col ? '컬렉션' : p.add ? '+ 새 칸 · 칸 편집' : p.c.name, s: p.save ? won(S.save) + '원' : p.col ? '그림 ' + S.collection.length + '장' : p.add ? '' : won(p.c.bal) + '원', i }));
+  const cur = w ? ui.wpage : ui.spage;
+  return `<div class="row"><h2 style="font-size:26px">목차</h2><button class="x" data-act="closeSheet" aria-label="닫기">${X_ICON}</button></div>
+<div style="position:relative;height:336px;flex:none"><div style="height:100%;overflow-y:auto;display:flex;flex-direction:column">${items.map(t => `<button data-act="tocGo" data-i="${t.i}" style="flex:none;min-height:48px;padding:0 8px;border:0;border-bottom:1px dashed #DCCFBC;background:${t.i === cur ? (w ? '#E3ECF4' : '#F8E1DA') : 'transparent'};display:flex;align-items:center;gap:12px;text-align:left"><span class="j" style="width:22px;font-size:15px;color:${w ? '#24476B' : '#B84A35'}">${t.i + 1}</span><span class="g b" style="flex:1;font-size:20px">${esc(t.n)}</span><span class="j" style="font-size:15px;color:#6B5A45">${t.s}</span></button>`).join('')}</div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(rgba(255,253,248,0),#FFFDF8);pointer-events:none"></div></div>`;
+}
+
+/* ---------- 화면: 칸 추가 · 편집 ---------- */
+function addState() {
+  const f = ui.form, sv = f.b === 's';
+  const existing = sv ? ['이번 주 세이브', '컬렉션'].concat(S.scats.map(c => c.name)) : S.wcats.map(c => c.name);
+  const nm = f.name.trim(), dup = existing.includes(nm), nameOk = nm && !dup;
+  const unitOk = f.unit >= 100 && f.unit % 100 === 0, goalBad = f.goal && unitOk && f.goal % f.unit;
+  const ok = nameOk && (!sv || f.style === 'ledger' || (unitOk && !goalBad));
+  f.ok = ok;
+  const say = nm && !dup ? '‘' + nm + '’ 칸, ' + (sv ? '같이 차곡차곡 채워봐요!' : '한 주 동안 잘 지켜볼게요!') : dup ? josa(nm, '은', '는') + ' 벌써 있어요. 다른 이름은 어때요?' : '어떤 칸을 만들까요?';
+  const msg = !nm ? '바인더에 이 이름이 붙어요' : dup ? '이미 있는 이름이에요' : '좋아요!';
+  return { f, sv, nm, dup, ok, unitOk, goalBad, say, msg };
+}
+function refreshAdd() {
+  const A0 = addState(), m = $('#nmMsg'), i = $('#nm'), b = $('#createBtn'), bb = $('#app .bubble');
+  if (m) { m.textContent = A0.msg; m.classList.toggle('err', !!A0.dup); }
+  if (i) i.classList.toggle('bad', !!A0.dup);
+  if (b) b.disabled = !A0.ok;
+  if (bb) bb.innerHTML = '<b>' + esc(A0.say) + '</b>';
+}
+function addScreen() {
+  const { f, sv, nm, dup, ok, unitOk, goalBad, say } = addState();
+  const cells = f.goal && unitOk && !goalBad ? f.goal / f.unit : 0, sheets = Math.ceil(cells / 30), last = cells % 30 || 30;
+  const goalMsg = !f.goal ? '목표 없이 모으면 30조각짜리 그림이 계속 이어져요' : goalBad ? '목표 금액이 ' + won(f.unit) + '원으로 나누어떨어져야 해요' : won(f.goal) + '원 ÷ ' + won(f.unit) + '원 = ' + cells + '칸 → 색칠표 ' + sheets + '장' + (sheets > 1 ? ' (마지막 장 ' + last + '조각)' : '');
+  return `<div class="top">${BACK(sv ? 'savings' : S.week ? 'weekly' : 'desk')}<span class="g b" style="font-size:18px;color:#6B5A45">${sv ? '저축 바인더' : '주간 바인더'}</span></div>
+<div class="page ${sv ? 'sav' : ''}" style="overflow-y:auto"><div class="rings"><i></i><i></i><i></i><i></i></div>
+<h1 style="font-size:28px">${sv ? '새 저축 칸 만들기' : '새 주간 칸 만들기'}</h1>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="nm" class="g b" style="font-size:18px">이름</label><input id="nm" class="txt ${dup ? 'bad' : ''}" maxlength="10" placeholder="${sv ? '예: 여행, 생일 선물' : '예: 교통비, 카페'}" value="${esc(f.name)}"><span class="tiny ${dup ? 'err' : ''}" id="nmMsg">${!nm ? '바인더에 이 이름이 붙어요' : dup ? '이미 있는 이름이에요' : '좋아요!'}</span></div>
+${sv ? `<div style="display:flex;flex-direction:column;gap:6px"><span class="g b" style="font-size:18px">속지 스타일</span><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<button data-act="fStyle" data-v="ledger" class="item ${f.style === 'ledger' ? 'sel' : ''}" style="height:84px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px"><span class="nm">기입장형</span><span class="tiny">넣고 뺀 기록 남기기</span></button>
+<button data-act="fStyle" data-v="color" class="item ${f.style === 'color' ? 'sel' : ''}" style="height:84px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px"><span class="nm">색칠형</span><span class="tiny">모을 때마다 그림 색칠</span></button></div>
+<span class="tiny err">스타일은 만든 뒤에 바꿀 수 없어요</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="g b" style="font-size:18px">${f.style === 'color' ? '한 칸에 얼마씩' : '단위'}</span><div style="display:flex;gap:6px">${[1000, 5000, 10000].map(u => `<button class="item ${!f.custom && f.unit === u ? 'sel' : ''}" data-act="fUnit" data-v="${u}" style="flex:1;justify-content:center;min-height:40px;padding:0"><span class="j" style="font-size:15px">${won(u)}</span></button>`).join('')}<button class="item ${f.custom ? 'sel' : ''}" data-act="fPad" data-k="unit" style="width:76px;justify-content:flex-end;min-height:40px"><span class="j" style="font-size:15px;color:${f.custom ? '#2B2B2B' : '#A89A88'}">${f.custom ? won(f.unit) : '직접'}</span></button></div><span class="tiny">돈을 넣고 뺄 때 이 단위로만 할 수 있어요</span></div>
+${f.style === 'color' ? `<div style="display:flex;flex-direction:column;gap:6px"><span class="g b" style="font-size:18px">목표 금액 <span style="font-weight:400;font-size:15px;color:#6B5A45">(없어도 돼요)</span></span><button class="item ${goalBad ? 'sel' : ''}" data-act="fPad" data-k="goal" style="justify-content:flex-end;min-height:48px"><span class="j" style="font-size:20px;color:${f.goal ? '#2B2B2B' : '#A89A88'}">${won(f.goal)}</span><span class="j">원</span></button><span class="tiny ${goalBad ? 'err' : ''}">${goalMsg}</span></div>` : ''}`
+    : `<span class="small">새 칸은 다음 주 예산을 짤 때부터 돈을 나눠 담을 수 있어요. 이번 주에 쓰려면 다른 칸에서 옮겨오면 돼요.</span>`}
+<button class="btn" id="createBtn" data-act="create" ${ok ? '' : 'disabled'} style="margin-top:auto;flex:none">만들기</button></div>
+${coachHTML({ a: say, b: '' })}`;
+}
+function fPadSheet() { const f = ui.form, k = ui.sheet.k; KP = { get: () => ui.sheet.v, set: v => { ui.sheet.v = v; } }; const v = ui.sheet.v, bad = k === 'unit' && v && v % 100; return `${sheetHead(k === 'unit' ? '한 칸에 얼마씩' : '목표 금액')}${dispHTML(v, { bad, msg: k === 'unit' ? (bad ? '100원 단위로 적어주세요' : '돈을 넣고 뺄 때 이 단위로만 할 수 있어요') : '비워두면 목표 없이 계속 모아요' })}${padHTML()}<button class="btn" data-act="fPadOk">확인</button>`; }
+function editScreen() {
+  const sv = ui.edit.b === 's', list = sv ? S.scats : S.wcats;
+  const icon = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const sb = 'width:38px;height:38px;border-radius:10px;border:1.5px solid #DCCFBC;background:#fff;display:flex;align-items:center;justify-content:center;padding:0';
+  return `<div class="top">${BACK(sv ? 'savings' : S.week ? 'weekly' : 'desk')}<span class="g b" style="font-size:18px;color:#6B5A45">${sv ? '저축 바인더' : '주간 바인더'}</span></div>
+<div class="page ${sv ? 'sav' : ''}"><div class="rings"><i></i><i></i><i></i><i></i></div><h1 style="font-size:28px">${sv ? '저축 칸 편집' : '주간 칸 편집'}</h1>
+<span class="tiny">이름을 누르면 바꿀 수 있어요. ${sv ? '이번 주 세이브와 컬렉션은 기본 속지라 편집할 수 없어요.' : '기타 칸은 기본 칸이라 지울 수 없어요.'}</span>
+<div class="list" style="flex:1;min-height:0">${list.map((c, i) => {
+    const amt = sv ? c.bal : (wc(c.id) || { cash: 0 }).cash, ed = ui.edit.id === c.id;
+    if (ed) return `<div class="item navy" style="flex-direction:column;align-items:stretch;padding:8px;gap:4px"><div style="display:flex;gap:6px"><input id="rn" class="txt" maxlength="10" value="${esc(ui.edit.draft)}" style="height:38px;font-size:18px"><button class="btn" id="rnBtn" data-act="saveName" style="min-height:38px;font-size:16px;padding:0 12px;background:#24476B">확인</button></div><span class="tiny" id="rnMsg">이름을 바꿔주세요</span></div>`;
+    return `<div class="item" style="padding:6px 8px 6px 12px;gap:6px"><button data-act="rename" data-id="${c.id}" style="flex:1;min-height:44px;border:0;background:none;padding:0;text-align:left"><span class="nm" style="display:block">${esc(c.name)}</span><span class="tiny">${sv ? (c.style === 'color' ? '색칠형' : '기입장형') + ' · ' + won(amt) + '원' : (c.fixed ? '기본 칸 · ' : '') + '남음 ' + won(amt) + '원'}</span></button>
+<button data-act="mv" data-i="${i}" data-d="-1" aria-label="위로" style="${sb};opacity:${i ? 1 : .35}" ${i ? '' : 'disabled'}>${icon('<polyline points="6 15 12 9 18 15"/>')}</button>
+<button data-act="mv" data-i="${i}" data-d="1" aria-label="아래로" style="${sb};opacity:${i < list.length - 1 ? 1 : .35}" ${i < list.length - 1 ? '' : 'disabled'}>${icon('<polyline points="6 9 12 15 18 9"/>')}</button>
+<button data-act="askDel" data-id="${c.id}" aria-label="${esc(c.name)} 지우기" style="${sb};color:#B84A35;opacity:${c.fixed ? .35 : 1}" ${c.fixed ? 'disabled' : ''}>${icon('<polyline points="3 6 21 6"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>')}</button></div>`;
+  }).join('') || '<p class="small">아직 칸이 없어요.</p>'}</div></div>
+${coachHTML({ a: ui.edit.id ? '새 이름을 적어주세요!' : '자주 쓰는 칸을 위로 올려두면 찾기 편해요.', b: '' })}`;
+}
+function delSheet() {
+  const sv = ui.edit.b === 's', c = (sv ? S.scats : S.wcats).find(x => x.id === ui.sheet.id);
+  const amt = sv ? c.bal : (wc(c.id) || { cash: 0 }).cash, ex = sv ? 0 : (wc(c.id) || { extra: 0 }).extra;
+  let body = amt ? '남은 ' + won(amt) + '원은 ' + (sv ? '이번 주 세이브로' : '기타 칸으로') + ' 옮겨져요.' : '이 칸에는 남은 돈이 없어요.';
+  if (ex) body += '\n추가 지출 ' + won(ex) + '원도 기타 칸 기록으로 옮겨져요.';
+  if (sv && c.style === 'color') body += '\n칠하던 그림은 사라져요. 이미 완성한 그림은 컬렉션에 그대로 남아요.';
+  body += '\n지난 기록은 기록장 통계에 그대로 남아요.';
+  return `<h2 style="font-size:24px;line-height:1.2">‘${esc(c.name)}’ 칸을 지울까요?</h2><p class="small" style="white-space:pre-line;font-size:14px;color:#4A4237;margin:0">${esc(body)}</p><div class="row" style="margin-top:6px"><button class="btn2" data-act="closeSheet" style="flex:1">취소</button><button class="btn" data-act="doDel" style="flex:1">지우기</button></div>`;
+}
+
+/* ---------- 화면: 기록장 ---------- */
+function statsPageHTML(i) {
+  const H = S.history.slice(-4);
+  if (i === 0) {
+    const maxB = Math.max(1, ...H.map(h => Math.max(h.budget, h.spent)));
+    return `<div class="row base"><h2>최근 ${H.length || 4}주</h2><span class="tiny">막대 = 쓴 돈 · 점선 = 주간 예산</span></div>
+${H.length ? `<div style="position:relative;height:190px;display:grid;grid-template-columns:repeat(${H.length},minmax(0,1fr));gap:14px;align-items:end;border-bottom:2px solid #2B2B2B">${H.map(h => { const over = h.spent > h.budget; return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;position:relative"><div style="position:absolute;left:-4px;right:-4px;bottom:${Math.round(h.budget / maxB * 150)}px;border-top:2px dashed #B84A35"></div><span class="j" style="font-size:12px;color:${over ? '#B84A35' : '#2B2B2B'}">${(h.spent / 1e4).toFixed(1)}만</span><div style="width:100%;height:${Math.max(2, Math.round(Math.max(0, h.spent) / maxB * 150))}px;border-radius:6px 6px 0 0;background:${over ? '#D9705C' : '#A3BDD3'}"></div></div>`; }).join('')}</div>
+<div style="display:flex;flex-direction:column">${H.slice().reverse().map(h => `<div style="display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;min-height:32px;border-bottom:1px dashed #E3D8C6;font-size:13px"><span class="g b" style="font-size:16px">${md(parse(h.start))}</span><span>쓴 돈 ${won(h.spent)}원</span><span style="text-align:right;color:#2E6B3F">세이브 ${won(h.saved)}원</span></div>`).join('')}</div>` : '<p class="small">주간 마감을 하면 여기에 한 주씩 쌓여요.</p>'}`;
+  }
+  if (i === 1) {
+    const agg = {};
+    H.forEach(h => h.cats.forEach(c => { const a = agg[c.name] || (agg[c.name] = { n: 0, alloc: 0, spent: 0, over: 0 }); a.n++; a.alloc += c.alloc; a.spent += c.spent; if (c.over) a.over++; }));
+    const rows = Object.entries(agg);
+    return `<div class="row base"><h2>칸별 ${H.length}주 평균</h2><span class="tiny">초과한 주 수</span></div>
+${rows.map(([n, a]) => { const av = a.spent / a.n, ab = a.alloc / a.n, pct = ab ? av / ab * 100 : 0; return `<div style="display:flex;flex-direction:column;gap:6px"><div class="row base"><span class="g b" style="font-size:19px">${esc(n)}</span><span style="display:flex;gap:8px;align-items:baseline"><span style="font-size:13px">${won(av)} / ${ab ? won(ab) + '원' : '예산 없음'}</span><span class="g b ${a.over ? 'err' : ''}" style="font-size:16px;min-width:40px;text-align:right">${a.over}번</span></span></div><div style="height:12px;border-radius:6px;background:#EFE7DA;overflow:hidden"><div style="width:${Math.min(100, ab ? pct : 6)}%;height:100%;border-radius:6px;background:${pct > 100 ? '#D9705C' : '#8DB47A'}"></div></div></div>`; }).join('') || '<p class="small">주간 마감을 하면 칸별 평균이 나와요.</p>'}
+<span class="tiny">막대는 예산 대비 평균. 100%를 넘으면 빨간색이에요.</span>`;
+  }
+  const tot = S.save + S.scats.reduce((a, c) => a + c.bal, 0);
+  return `<h2>지금까지 모은 돈</h2><span class="j" style="font-size:34px;color:#3A2219">${won(tot)}원</span>
+<div>${[['이번 주 세이브', S.save]].concat(S.scats.map(c => [c.name, c.bal])).map(([n, a]) => `<div class="row" style="min-height:32px;border-bottom:1px dashed #E3D8C6"><span class="g b" style="font-size:17px">${esc(n)}</span><span class="j" style="font-size:15px">${won(a)}원</span></div>`).join('')}</div>
+<div style="margin-top:auto;background:#F3EEE5;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px"><div class="row base"><span class="g b" style="font-size:19px">백업</span><span class="tiny">${S.lastBackup ? '마지막 백업 ' + esc(S.lastBackup) : '아직 백업 안 했어요'}</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn" data-act="exportFile" style="font-family:Gaegu;font-weight:700;font-size:17px">파일로 내보내기</button><label class="btn2" style="display:flex;align-items:center;justify-content:center;cursor:pointer">파일 불러오기<input type="file" id="importFile" accept="application/json,.json" style="display:none"></label></div>
+<span class="tiny">폰을 바꾸거나 앱을 지우기 전에 내보내 두세요. 새 폰에서 불러오면 그대로 돌아와요.</span></div>`;
+}
+function statsScreen() {
+  const H = S.history.slice(-4), lastTwo = H.slice(-2);
+  const lines = [
+    lastTwo.length === 2 && lastTwo[1].spent < lastTwo[0].spent ? '지난주보다 ' + won(lastTwo[0].spent - lastTwo[1].spent) + '원 덜 썼어요!' : H.length ? '지난주엔 ' + won(H[H.length - 1].saved) + '원 세이브했어요.' : '한 주를 마감하면 기록이 쌓여요.',
+    (() => { let worst = null; const cnt = {}; H.forEach(h => h.cats.forEach(c => { if (c.over) { cnt[c.name] = (cnt[c.name] || 0) + 1; if (!worst || cnt[c.name] > cnt[worst]) worst = c.name; } })); return worst ? josa(worst, '이', '가') + ' ' + H.length + '주 중 ' + cnt[worst] + '번 넘쳤어요. 예산을 조금 늘려볼까요?' : '넘친 칸이 없어요. 잘하고 있어요!'; })(),
+    '벌써 ' + won(S.save + S.scats.reduce((a, c) => a + c.bal, 0)) + '원 모았어요. 백업도 가끔 해두면 안심이에요!'
+  ];
+  return `<div class="top">${BACK('desk')}<h1 style="font-size:24px">기록장</h1></div>
+<div style="display:flex;gap:6px;padding-left:12px;margin-bottom:-12px">${['주별', '칸별', '저축·백업'].map((n, i) => `<button data-act="tab" data-i="${i}" style="min-height:40px;padding:0 14px;border:0;border-radius:10px 10px 0 0;background:${i === ui.tpage ? '#FFFDF8' : '#DCCFBC'};color:${i === ui.tpage ? '#2B2B2B' : '#5C5042'}" class="g b">${n}</button>`).join('')}</div>
+<div class="page" id="pg" data-book="t" style="margin-left:0;border-radius:6px 16px 16px 6px;padding:20px">${statsPageHTML(ui.tpage)}</div>
+${coachHTML({ a: lines[ui.tpage], b: '' })}`;
+}
+
+/* ---------- 그리기 ---------- */
+const SCREENS = { desk: deskScreen, budget: budgetScreen, weekly: weeklyScreen, savings: savingsScreen, report: reportScreen, stats: statsScreen, add: addScreen, edit: editScreen };
+const SHEETS = { take: takeSheet, spend: spendSheet, move: moveSheet, bal: balSheet, cover: coverSheet, put: putSheet, toc: tocSheet, fpad: fPadSheet, del: delSheet };
+let lastToast = '', toastAt = 0, toastTm = null;
+function render() {
+  const app = $('#app');
+  KP = null;
+  let html = SCREENS[ui.screen]();
+  if (ui.toast) {
+    if (ui.toast !== lastToast) { lastToast = ui.toast; toastAt = Date.now(); clearTimeout(toastTm); toastTm = setTimeout(() => { if (ui.toast === lastToast) { ui.toast = ''; const t = $('#toast'); if (t) t.remove(); } }, 3500); }
+    html += `<div class="toast" id="toast" role="status" style="position:absolute;top:calc(max(20px, env(safe-area-inset-top)) + 50px);left:32px;right:18px;z-index:9;${Date.now() - toastAt > 400 ? 'animation:none' : ''}">${esc(ui.toast)}</div>`;
+  }
+  if (ui.sheet) {
+    const coral = ['take', 'cover'].includes(ui.sheet.type);
+    html += `<div class="scrim" data-act="closeSheet"></div><div class="sheet ${coral ? 'coral' : ''} ${ui.sheetAnim ? 'anim' : ''}" role="dialog" aria-modal="true">${SHEETS[ui.sheet.type]()}</div>`;
+  }
+  app.innerHTML = html;
+  ui.sheetAnim = false; ui.anim = false;
+}
+function go(to) { ui.screen = to; ui.sheet = null; ui.toast = ''; ui.split = null; render(); }
+function openSheet(s) { ui.sheet = s; ui.sheetAnim = true; render(); }
+let flipping = false;
+function turn(book, to) {
+  const key = book === 'w' ? 'wpage' : book === 's' ? 'spage' : 'tpage';
+  const n = book === 'w' ? weeklyPages().length : book === 's' ? savPages().length : 3;
+  if (to < 0 || to >= n || to === ui[key] || flipping) return;
+  const pg = $('#pg'), from = ui[key];
+  const old = pg ? pg.cloneNode(true) : null;
+  ui[key] = to; ui.toast = ''; ui.split = null; render();
+  const now = $('#pg');
+  if (!old || !now || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  flipping = true;
+  const host = now.parentNode, fwd = to > from;
+  const place = (el, cls) => { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.classList.add(cls); el.style.position = 'absolute'; el.style.left = (now.offsetLeft) + 'px'; el.style.top = now.offsetTop + 'px'; el.style.width = now.offsetWidth + 'px'; el.style.height = now.offsetHeight + 'px'; el.style.margin = '0'; el.style.flex = 'none'; host.appendChild(el); return el; };
+  let leaf, under = null;
+  if (fwd) leaf = place(old, 'leaf');
+  else { under = place(old, 'under'); leaf = place(now.cloneNode(true), 'leaf'); }
+  leaf.classList.add(fwd ? 'fwd' : 'bwd');
+  const done = () => { leaf.remove(); if (under) under.remove(); flipping = false; };
+  leaf.addEventListener('animationend', done, { once: true });
+  setTimeout(() => { if (flipping) done(); }, 900);
+}
+
+/* ---------- 동작 ---------- */
+const A = {
+  go: e => { if (e.to === 'weekly' && !S.week) { startBudget(); return; } go(e.to); },
+  startBudget: () => startBudget(),
+  key: e => pressKey(e.k),
+  closeSheet: () => { ui.sheet = null; render(); },
+  /* 예산 */
+  openTake: () => openSheet({ type: 'take', cat: (S.scats.find(c => c.bal > 0) || {}).id, amt: 0, reason: '' }),
+  clearTakes: () => { ui.budget.takes = []; render(); },
+  pickCat: e => { ui.sheet.cat = e.id; ui.sheet.amt = 0; render(); },
+  doTake: () => { const sh = ui.sheet, c = S.scats.find(x => x.id === sh.cat); const r = $('#reason'); ui.budget.takes.push({ id: c.id, name: c.name, amt: sh.amt, reason: r ? r.value.trim() : '' }); ui.sheet = null; render(); },
+  budgetNext: () => { ui.budget.step = 'split'; ui.anim = true; render(); },
+  bSel: e => { ui.budget.sel = e.id; render(); },
+  budgetDone: () => {
+    const b = ui.budget, total = budgetTotal(), used = S.wcats.reduce((a, k) => a + (b.amts[k.id] || 0), 0);
+    const etc = S.wcats.find(k => k.fixed) || S.wcats[S.wcats.length - 1];
+    const cats = {};
+    S.wcats.forEach(k => { const a = (b.amts[k.id] || 0) + (k.id === etc.id ? total - used : 0); cats[k.id] = { alloc: a, cash: a, extra: 0, pend: null }; });
+    b.takes.forEach(t => { const c = S.scats.find(x => x.id === t.id); if (c) { c.bal -= t.amt; scatLog(c, '주간 예산으로' + (t.reason ? ' · ' + t.reason : ''), -t.amt); } });
+    S.week = { start: ymd(mondayOf(new Date())), cats };
+    persist(); ui.wpage = 0; go('weekly');
+    ui.toast = '이번 주 예산 ' + won(total) + '원을 바인더에 넣었어요' + (total - used ? ' · 안 나눈 ' + won(total - used) + '원은 기타 칸으로' : ''); render();
+    fly(chipsFor((b.amts[S.wcats[0].id] || 0) + (S.wcats[0].fixed ? total - used : 0)), 'drop');
+  },
+  /* 주간 */
+  openToc: e => openSheet({ type: 'toc', b: e.b }),
+  tocGo: e => { const b = ui.sheet.b; ui.sheet = null; render(); turn(b, Number(e.i)); },
+  openSpend: () => { const k = weeklyPages()[ui.wpage].k; if (!wc(k.id)) S.week.cats[k.id] = { alloc: 0, cash: 0, extra: 0, pend: null }; openSheet({ type: 'spend', cat: k.id, amt: 0 }); },
+  doSpend: () => { const sh = ui.sheet, c = wc(sh.cat); if (sh.amt > c.cash) { sh.ask = true; render(); } else paySpend(); },
+  spendPend: e => paySpend(e.id || null, Number(e.can) || 0),
+  openMove: () => { const k = weeklyPages()[ui.wpage].k; if (!wc(k.id)) S.week.cats[k.id] = { alloc: 0, cash: 0, extra: 0, pend: null }; openSheet({ type: 'move', from: k.id, to: null, amt: 0 }); },
+  moveTo: e => { ui.sheet.to = e.id; render(); },
+  doMove: () => { const sh = ui.sheet, a = wc(sh.from); if (!wc(sh.to)) S.week.cats[sh.to] = { alloc: 0, cash: 0, extra: 0, pend: null }; const b = wc(sh.to); a.cash -= sh.amt; a.alloc -= sh.amt; b.cash += sh.amt; b.alloc += sh.amt; ui.toast = S.wcats.find(x => x.id === sh.from).name + ' → ' + S.wcats.find(x => x.id === sh.to).name + ' ' + won(sh.amt) + '원 옮겼어요'; ui.sheet = null; persist(); render(); fly(chipsFor(sh.amt), 'side'); },
+  /* 마감 */
+  openReport: () => openReport(),
+  openBal: () => openSheet({ type: 'bal', amt: ui.report.balance || 0 }),
+  saveBal: () => { ui.report.balance = ui.sheet.amt || null; ui.sheet = null; render(); },
+  openCover: () => openSheet({ type: 'cover', cat: null, amt: 0 }),
+  doCover: () => { const sh = ui.sheet, c = S.scats.find(x => x.id === sh.cat); const f = ui.report.covers.find(x => x.id === c.id); if (f) f.amt += sh.amt; else ui.report.covers.push({ id: c.id, name: c.name, amt: sh.amt }); ui.sheet = null; render(); },
+  rmCover: e => { ui.report.covers.splice(Number(e.i), 1); render(); },
+  closeWeek: () => closeWeek(),
+  /* 저축 */
+  openSplit: () => { ui.split = { amts: {}, sel: S.scats[0].id }; ui.toast = ''; render(); },
+  splitSel: e => { ui.split.sel = e.id; render(); },
+  cancelSplit: () => { ui.split = null; render(); },
+  doSplit: () => { const sp = ui.split; let used = 0; S.scats.forEach(c => { const a = sp.amts[c.id] || 0; if (a) { c.bal += a; used += a; scatLog(c, '이번 주 세이브에서', a); afterDeposit(c); } }); S.save -= used; ui.split = null; ui.toast = won(used) + '원을 나눠 담았어요' + (S.save ? ' · ' + won(S.save) + '원은 이번 주 세이브에 남아 있어요' : ''); persist(); render(); fly(chipsFor(used), 'side'); },
+  openPut: e => openSheet({ type: 'put', cat: e.id, src: e.src, amt: 0 }),
+  putSrc: e => { ui.sheet.src = e.src; render(); },
+  doPut: () => { const sh = ui.sheet, c = S.scats.find(x => x.id === sh.cat), before = S.collection.length; c.bal += sh.amt; if (sh.src === 'save') S.save -= sh.amt; scatLog(c, sh.src === 'save' ? '이번 주 세이브에서' : '새로 넣기', sh.amt); afterDeposit(c); ui.sheet = null; ui.toast = S.collection.length > before ? '그림 한 장 완성! 컬렉션에 들어갔어요' : won(sh.amt) + '원 넣었어요'; persist(); render(); fly(chipsFor(sh.amt), 'drop'); },
+  reroll: e => { const c = S.scats.find(x => x.id === e.id), I = colorInfo(c); c.seeds = c.seeds || []; c.seeds[I.idx] = Math.floor(Math.random() * 1e9); persist(); render(); },
+  /* 칸 추가 */
+  openAdd: e => { ui.form = { b: e.b, name: '', style: 'color', unit: 10000, custom: false, goal: 0 }; go('add'); },
+  fStyle: e => { ui.form.style = e.v; if (e.v === 'ledger' && ui.form.unit >= 5000 && !ui.form.custom) ui.form.unit = 1000; render(); },
+  fUnit: e => { ui.form.unit = Number(e.v); ui.form.custom = false; render(); },
+  fPad: e => openSheet({ type: 'fpad', k: e.k, v: e.k === 'unit' ? (ui.form.custom ? ui.form.unit : 0) : ui.form.goal }),
+  fPadOk: () => { const sh = ui.sheet, f = ui.form; if (sh.k === 'unit') { if (sh.v && sh.v % 100) return; if (sh.v) { f.unit = sh.v; f.custom = true; } else { f.custom = false; f.unit = 10000; } } else f.goal = sh.v; ui.sheet = null; render(); },
+  create: () => {
+    const f = ui.form; if (!f.ok) return; const nm = f.name.trim();
+    if (f.b === 's') { S.scats.push({ id: uid(), name: nm, style: f.style, unit: f.unit, goal: f.style === 'color' ? f.goal || 0 : 0, bal: 0, log: [], seed0: Math.floor(Math.random() * 1e9), seeds: [], doneMax: 0 }); persist(); ui.spage = S.scats.length; go('savings'); }
+    else { const etcIx = S.wcats.findIndex(k => k.fixed); const k = { id: uid(), name: nm }; S.wcats.splice(etcIx < 0 ? S.wcats.length : etcIx, 0, k); if (S.week) S.week.cats[k.id] = { alloc: 0, cash: 0, extra: 0, pend: null }; persist(); ui.wpage = S.wcats.indexOf(k); go(S.week ? 'weekly' : 'desk'); }
+    ui.toast = '‘' + nm + '’ 칸이 생겼어요!'; render();
+  },
+  /* 칸 편집 */
+  openEdit: e => { ui.edit = { b: e.b, id: null, draft: '' }; go('edit'); },
+  rename: e => { const list = ui.edit.b === 's' ? S.scats : S.wcats; ui.edit.id = e.id; ui.edit.draft = list.find(c => c.id === e.id).name; render(); const i = $('#rn'); if (i) { i.focus(); refreshRename(); } },
+  saveName: () => { const list = ui.edit.b === 's' ? S.scats : S.wcats, nm = ui.edit.draft.trim(); if (!renameOk()) return; list.find(c => c.id === ui.edit.id).name = nm; ui.edit.id = null; ui.toast = '이름을 ‘' + nm + '’' + josa(nm, '으로', '로').slice(nm.length) + ' 바꿨어요'; persist(); render(); },
+  mv: e => { const list = ui.edit.b === 's' ? S.scats : S.wcats, i = Number(e.i), j = i + Number(e.d); if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; persist(); render(); },
+  askDel: e => openSheet({ type: 'del', id: e.id }),
+  doDel: () => {
+    const sv = ui.edit.b === 's', list = sv ? S.scats : S.wcats, ix = list.findIndex(c => c.id === ui.sheet.id), c = list[ix];
+    let note = '';
+    if (sv) { if (c.bal) { S.save += c.bal; note = ' · ' + won(c.bal) + '원은 이번 주 세이브로 옮겼어요'; } }
+    else if (S.week) { const w = wc(c.id), etc = S.wcats.find(k => k.fixed); if (w && etc) { const e2 = wc(etc.id) || (S.week.cats[etc.id] = { alloc: 0, cash: 0, extra: 0, pend: null }); e2.cash += w.cash; e2.alloc += w.alloc; e2.extra += w.extra; if (w.cash) note = ' · ' + won(w.cash) + '원은 기타 칸으로 옮겼어요'; } delete S.week.cats[c.id]; }
+    list.splice(ix, 1); ui.sheet = null; ui.toast = '‘' + c.name + '’ 칸을 지웠어요' + note; persist(); render();
+  },
+  /* 기록장 */
+  tab: e => turn('t', Number(e.i)),
+  exportFile: async () => {
+    const data = JSON.stringify(S, null, 1), name = '현금생활_백업_' + ymd(new Date()) + '.json';
+    let ok = false;
+    try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: name, data }); ok = true; } } catch (e) {}
+    if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); ok = true; } catch (e) {} }
+    if (ok) { S.lastBackup = md(new Date()); persist(); render(); }
+  }
+};
+function renameOk() { const list = ui.edit.b === 's' ? S.scats : S.wcats, nm = ui.edit.draft.trim(), others = list.filter(c => c.id !== ui.edit.id).map(c => c.name).concat(ui.edit.b === 's' ? ['이번 주 세이브', '컬렉션'] : []); return nm && !others.includes(nm) ? true : (nm ? 'dup' : false); }
+function refreshRename() { const r = renameOk(), m = $('#rnMsg'), b = $('#rnBtn'), i = $('#rn'); if (!m) return; m.textContent = r === true ? '좋아요!' : r === 'dup' ? '이미 있는 이름이에요' : '이름을 적어주세요'; m.classList.toggle('err', r === 'dup'); b.disabled = r !== true; b.style.background = r === true ? '#24476B' : '#B9AC9A'; i.classList.toggle('bad', r === 'dup'); }
+
+const app = $('#app');
+app.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el || el.disabled || !app.contains(el)) return;
+  const f = A[el.dataset.act]; if (f) f(el.dataset);
+});
+app.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'nm') { ui.form.name = t.value; refreshAdd(); }
+  if (t.id === 'rn') { ui.edit.draft = t.value; refreshRename(); }
+  if (t.id === 'reason' && ui.sheet) ui.sheet.reason = t.value;
+});
+app.addEventListener('change', async ev => {
+  if (ev.target.id !== 'importFile' || !ev.target.files[0]) return;
+  try { const d = JSON.parse(await ev.target.files[0].text()); if (!d || !Array.isArray(d.wcats)) throw 0; S = Object.assign(fresh(), d); persist(); ui.toast = '백업을 불러왔어요!'; }
+  catch (e) { ui.toast = '이 파일은 불러올 수 없어요. 현금생활 백업 파일인지 확인해주세요.'; }
+  render();
+});
+let sx = null;
+app.addEventListener('pointerdown', ev => { if (ev.target.closest('#pg') && !ui.sheet && !ui.split) sx = ev.clientX; else sx = null; });
+app.addEventListener('pointerup', ev => {
+  if (sx == null) return; const dx = ev.clientX - sx; sx = null; const pg = $('#pg'); if (!pg || Math.abs(dx) < 50) return;
+  const book = pg.dataset.book, key = book === 'w' ? 'wpage' : book === 's' ? 'spage' : 'tpage';
+  turn(book, ui[key] + (dx < 0 ? 1 : -1));
+});
+
+const loc = loadLocal(); if (loc) S = Object.assign(fresh(), loc);
+render();
+connect();
+}
+</script>
+</body>
+</html>
